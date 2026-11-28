@@ -18,7 +18,7 @@ function RealMap({destination,places,selected,mode,onSelect,count}:{destination:
  placesRef.current=places;selectRef.current=onSelect;
  useEffect(()=>{let dead=false;let instance:Maplibre.Map|null=null;(async()=>{try{
    const M=await import('maplibre-gl');if(dead||!el.current)return;
-   const m=new M.Map({container:el.current,style:'https://tiles.openfreemap.org/styles/bright',center:[center[destination].coords[1],center[destination].coords[0]],zoom:center[destination].zoom,attributionControl:true});
+   const m=new M.Map({container:el.current,style:'https://tiles.openfreemap.org/styles/bright',center:[center[destination].coords[1],center[destination].coords[0]],zoom:center[destination].zoom});
    instance=m;lib.current=M;map.current=m;
    m.addControl(new M.NavigationControl({showCompass:true}),'bottom-right');
    m.on('load',()=>{if(dead)return;
