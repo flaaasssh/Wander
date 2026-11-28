@@ -1,42 +1,36 @@
-# WANDER — Travel discovery platform (v0.2)
+# WANDER v0.3 — Creator-powered travel discovery
 
-A mobile-first React Native + Expo SDK 54 prototype for a creator-powered destination recommendation network.
+Live preview: https://flaaasssh.github.io/Wander/
 
-**Current status:** demo application with local data and illustrative creator profiles. This is not a live recommendations service. Recommendation counts, profiles and place endorsements are examples.
+React Native + Expo SDK 54, TypeScript, Expo Router and a real browser map built using Leaflet/OpenStreetMap. Premium travel discovery UI with editorial imagery, creator profiles and recommendation-based discovery.
 
-## Requirements
-
-- Node.js 22 LTS (or Node 20.19.4+)
-- npm
-- Expo / EAS account for cloud native builds
-- For iOS distribution: Apple Developer credentials and registered testing devices when required
-
-## Run locally
+## Start
 
 ```bash
 git clone https://github.com/flaaasssh/Wander.git
 cd Wander
 npm install
-npx expo install --fix
+npx expo install --check
 npm run typecheck
-npx expo-doctor
 npm run web
 ```
 
-Use `npm start` for the Expo server, `npm run android` with an Android emulator or compatible device, and `npm run ios` with a macOS simulator. For SDK 54, use a compatible Expo Go client or an EAS development build. **Commit the generated package-lock.json** after the first successful dependency installation, and switch CI to `npm ci`.
+Node 22 recommended. The GitHub Actions workflow checks TypeScript and web export after each push; GitHub Pages deploys the browser version automatically.
 
-## Screens
+## Implemented
+- Editorial Discover screen: hero photograph, filtering, responsive place cards.
+- Browser geographic map: real OSM tiles, pan, zoom, Koh Samui and Phuket, glow/pin modes, category and contributor-type filters, clickable markers.
+- Creator directory and enhanced example profiles, curated categories, content links and place listings.
+- Place detail pages with individual recommendations and source disclosures.
+- Contributions, saved places, follows and history stored locally using AsyncStorage.
+- Responsive website using React Native Web, built from shared Expo project.
 
-- Discover: destination search, category filters, recommended places
-- Map: schematic Koh Samui map with glow/pin modes driven by unique, non-sponsored recommendation counts
-- Creators: fictional creator/local/traveller profiles
-- Contribute: local-only recommendations, visit declaration, sponsorship disclosure, optional original source link
-- My Wander: saved locations, viewed history, following and settings
-- Dynamic place and creator detail pages
+**Important limits:** v0.3 is a demonstration. Current creator identities and recommendation counts are fictional. Places are real but their displayed coordinates are approximate sample coordinates. The glow layer is a per-place geographical halo, not a sophisticated aggregated kernel-density heatmap. Leaflet is used **on web only**; the native Map tab provides a browseable place list until a native map adapter is added. There is no shared backend, authentication or live user submissions.
 
-## EAS builds
+Editorial images in `src/media.ts` reference external Unsplash CDN content for prototype use. Replace with properly licensed and contributor-authorised media for production. OpenStreetMap tiles need usage-policy review; for real scale use a commercial or self-hosted tile provider. No social content is scraped.
 
-Edit `app.json` to replace both `com.example.wander` placeholder identifiers with unique Android package and iOS bundle identifiers.
+## EAS
+`app.json` and `eas.json` include Expo SDK 54 configuration. Replace `com.example.wander` placeholders, then:
 
 ```bash
 npx eas-cli@latest login
@@ -45,34 +39,23 @@ npx eas-cli@latest build:configure
 npx eas-cli@latest build --profile preview --platform android
 ```
 
-For iOS use `--platform ios`; for production use `--profile production`. `eas init` links your Expo account and sets a project ID. Never commit credentials, tokens, signing keys or private user data.
+Use `--platform ios` for iOS (appropriate Apple Developer credentials required). Do not commit any credentials.
 
-## Architecture
+## Structure
 
-- `app/`: Expo Router pages
-- `src/data.ts`: seed places and illustrative recommendations
-- `src/store.tsx`: persisted local demo state
-- `src/ui.tsx`: common UI elements and theme
-- `eas.json`: build profiles
-- `AGENTS.md`: AI/developer guidance
-- `ROADMAP.md`: production plan
-- `.github/workflows/check.yml`: dependency, type and web-export checks
+- `app/` — screens and routes
+- `app/map.web.tsx` — interactive browser map
+- `app/map.tsx` — native browsing fallback
+- `src/ui.tsx` — reusable visual design system
+- `src/media.ts` — illustrative external photo URLs
+- `src/store.tsx` — local demo state
+- `src/data.ts` — seed place locations and recommendation records
+- `ROADMAP.md` — production build sequence
 
-Canonical places and contributor recommendations are separate. The count avoids duplicate recommenders and excludes sponsored entries. Claimed visits aren't independently verified.
+## GitHub Pages
 
-## Limitations
+After pushing to main, `.github/workflows/deploy-web.yml` automatically exports and deploys the web version. The Pages source must be set to **GitHub Actions**. Deployment status: https://github.com/flaaasssh/Wander/actions
 
-The map uses approximate coordinates on an illustrative shape, **not real tiles or a geospatial heat layer**. There is no backend authentication, public submission, cloud sync, social-content extraction, verification or moderation yet. Local storage is for demonstration only.
+## Product principles
 
-**Validation:** this source was uploaded to GitHub and verified in the repository. npm dependency installation and execution on web/mobile have not yet been validated in this environment. Run the commands above and use the GitHub Actions results as an initial check.
-
-## Live browser preview (GitHub Pages)
-
-Automated web deployment is configured in `.github/workflows/deploy-web.yml`. After enabling Pages once, pushing to `main` builds the Expo web app and deploys it automatically.
-
-1. Open https://github.com/flaaasssh/Wander/settings/pages
-2. Under **Build and deployment → Source**, select **GitHub Actions**.
-3. Check https://github.com/flaaasssh/Wander/actions for the **Publish web preview** workflow.
-4. After a successful deployment, visit https://flaaasssh.github.io/Wander/
-
-GitHub Pages serves a static browser demo; it does not run backend services or publish native iOS/Android builds. `app.config.js` applies the `/Wander` base URL only when `GITHUB_PAGES=true` during the hosted export; native routing remains unchanged. The SPA fallback copies `index.html` to `404.html` to support refreshing deep links.
+One canonical geographical place can have many independent contributors. A contributor's multiple content posts do not inflate a place's recommendation count. Sponsored recommendations are excluded from unlabelled popularity counts. Visit claims are distinct from verified visits. No recommendation should be attributed to a real influencer without evidence and permission.

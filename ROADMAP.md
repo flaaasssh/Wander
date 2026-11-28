@@ -1,9 +1,18 @@
-# Production roadmap
+# WANDER roadmap
+## v0.3 — completed as source
+Premium editorial screens; responsive image cards; creator profiles; geographical Leaflet browser map with clickable count pins, category filters, per-location glowing overlays, pan and zoom. Test GitHub Actions for successful builds and confirm hosted preview.
 
-1. Validate SDK 54 build and navigation on web, Android and iOS; add automated interaction tests and lockfile.
-2. Shared database: Supabase/Postgres + PostGIS, auth, profiles, canonical locations, recommendation records, content references, collections, follows, moderation and audit history. Enforce row-level security and unique contributor/place recommendation constraints. Add geographic hierarchy, duplicate matching and new-place requests.
-3. Map: licensed geographic tiles, viewport queries, clustering, count-driven heat layer, category filters, zoom and creator-specific maps. Separate raw counts from trust ranking and sponsored content.
-4. Creator onboarding: social identity verification, editable profiles, curated collections, permitted embeds and approved source ingestion. Human confirmation of extracted locations; no unrestricted scraping.
-5. Community: moderation queue, report/correct/archive, freshness, credibility, local expert verification, privacy controls and deletion. Public contributions only after validation.
-6. Thailand beta: permissioned creator partnerships, real destination data, quality review, analytics and feedback. No fabricated endorsements.
-7. Commercial: labelled sponsorships, affiliate links subject to terms, premium profiles and collections; legal and privacy review before launch.
+## v0.4 — platform data
+Supabase PostgreSQL/PostGIS; authentication; canonical location matching; geographically nested areas/venues; recommendations, attribution, contributor verification; SQL migrations, RLS and moderation statuses.
+
+## v0.5 — creator experience
+Claimable creator profiles; shareable collections; permitted original-content embeds; source verification; creator dashboard; individual creator geographic map; rights management.
+
+## v0.6 — map intelligence
+Native interactive map (MapLibre / suitable SDK 54 library), clustering, viewport queries, recommendation density tiles / heatmaps, trust-aware ranking, filters by people followed, freshness and category, responsive performance at scale. Licensed tile provider.
+
+## v0.7 — contribution workflow
+Create location request, duplicate matching, video URL processing with rights/permission, AI-assisted location identification, creator confirmation, human moderation and spam protections.
+
+## v0.8+ — Thailand beta
+Populate legally sourced data, partner with genuine creators, verify real recommendations, usability testing, GDPR and consumer disclosure audits, analytics and commercial experiments.
