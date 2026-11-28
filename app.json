@@ -2,7 +2,7 @@
   "expo": {
     "name": "Wander",
     "slug": "wander-app",
-    "version": "0.2.0",
+    "version": "0.4.0",
     "scheme": "wander",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -18,7 +18,20 @@
       "bundler": "metro"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
+            "NSExtensionActivationSupportsWebPageWithMaxCount": 1,
+            "NSExtensionActivationSupportsText": true
+          },
+          "androidIntentFilters": [
+            "text/*"
+          ]
+        }
+      ]
     ]
   }
 }

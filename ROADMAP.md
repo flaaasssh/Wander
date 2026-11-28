@@ -1,18 +1,12 @@
-# WANDER roadmap
-## v0.3 — completed as source
-Premium editorial screens; responsive image cards; creator profiles; geographical Leaflet browser map with clickable count pins, category filters, per-location glowing overlays, pan and zoom. Test GitHub Actions for successful builds and confirm hosted preview.
+# WANDER priorities (approved)
 
-## v0.4 — platform data
-Supabase PostgreSQL/PostGIS; authentication; canonical location matching; geographically nested areas/venues; recommendations, attribution, contributor verification; SQL migrations, RLS and moderation statuses.
+1. **English-first premium vector map:** replace raster OSM tiles with styled vector basemap, English labels, clustering, satellite and glow layers. Requires map provider terms and attribution; do not hard-code a secret service key.
+2. **Discovery Inbox:** local, persistent ingestion of shared links and notes, canonical URL de-duplication, review queue, collection assignment — implementation in v0.4.
+3. **Instagram-to-WANDER share:** native iOS share extension + Android share intent via SDK54-compatible library, source URL/text capture, create inbox item; requires EAS native builds and actual share sheet testing.
+4. **Creator profiles and collections:** existing demo profiles and collection structure; production adds claimable accounts, verified identity, rights-based content embeds, shareable public links and multi-place collections.
+5. **Shared place and recommendation database:** Supabase PostgreSQL + PostGIS, secure auth, location canonical IDs, review moderation, duplicate matching, attribution, per-user favourites and cross-device sync.
+6. **Trust-ranked recommendation glow:** real unique recommenders per location, credible local/creator segments, recency weighting, separate sponsored labels, interactive hover/selection with explanation.
 
-## v0.5 — creator experience
-Claimable creator profiles; shareable collections; permitted original-content embeds; source verification; creator dashboard; individual creator geographic map; rights management.
+**Architecture recommendation:** Maintain Expo React Native for mobile, build a dedicated Next.js site for a creator-facing premium web experience when the UI/design needs justify the split, share schemas and server APIs in a monorepo. Consider upgrading from Expo SDK54 to SDK56+ in a separate tested migration branch; do not combine an untested framework upgrade with share extension roll-out.
 
-## v0.6 — map intelligence
-Native interactive map (MapLibre / suitable SDK 54 library), clustering, viewport queries, recommendation density tiles / heatmaps, trust-aware ranking, filters by people followed, freshness and category, responsive performance at scale. Licensed tile provider.
-
-## v0.7 — contribution workflow
-Create location request, duplicate matching, video URL processing with rights/permission, AI-assisted location identification, creator confirmation, human moderation and spam protections.
-
-## v0.8+ — Thailand beta
-Populate legally sourced data, partner with genuine creators, verify real recommendations, usability testing, GDPR and consumer disclosure audits, analytics and commercial experiments.
+Other launch work: licensed imagery, map tile licensing, Instagram platform policies, GDPR, moderation, creator recruitment, privacy controls, accessibility, analytics, real destination enrichment and performance.

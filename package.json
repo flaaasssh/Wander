@@ -1,6 +1,6 @@
 {
   "name": "wander-app",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -27,7 +27,8 @@
     "@expo/vector-icons": "^15.0.0",
     "expo-dev-client": "~6.0.0",
     "@react-native-async-storage/async-storage": "2.2.0",
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4",
+    "expo-share-intent": "^5.0.0"
   },
   "devDependencies": {
     "@types/react": "~19.1.0",

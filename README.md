@@ -1,10 +1,11 @@
-# WANDER v0.3 — Creator-powered travel discovery
+# WANDER v0.4 — Travel discovery inbox and native sharing
 
-Live preview: https://flaaasssh.github.io/Wander/
+WANDER is a creator-powered travel discovery prototype built with React Native, Expo SDK 54, Expo Router and React Native Web.
 
-React Native + Expo SDK 54, TypeScript, Expo Router and a real browser map built using Leaflet/OpenStreetMap. Premium travel discovery UI with editorial imagery, creator profiles and recommendation-based discovery.
+**Website:** https://flaaasssh.github.io/Wander/  
+**Discovery Inbox:** https://flaaasssh.github.io/Wander/inbox
 
-## Start
+## Development
 
 ```bash
 git clone https://github.com/flaaasssh/Wander.git
@@ -15,47 +16,41 @@ npm run typecheck
 npm run web
 ```
 
-Node 22 recommended. The GitHub Actions workflow checks TypeScript and web export after each push; GitHub Pages deploys the browser version automatically.
+Node 22 LTS recommended. GitHub Actions checks the website and deploys it to GitHub Pages.
 
-## Implemented
-- Editorial Discover screen: hero photograph, filtering, responsive place cards.
-- Browser geographic map: real OSM tiles, pan, zoom, Koh Samui and Phuket, glow/pin modes, category and contributor-type filters, clickable markers.
-- Creator directory and enhanced example profiles, curated categories, content links and place listings.
-- Place detail pages with individual recommendations and source disclosures.
-- Contributions, saved places, follows and history stored locally using AsyncStorage.
-- Responsive website using React Native Web, built from shared Expo project.
+## How to save a link
 
-**Important limits:** v0.3 is a demonstration. Current creator identities and recommendation counts are fictional. Places are real but their displayed coordinates are approximate sample coordinates. The glow layer is a per-place geographical halo, not a sophisticated aggregated kernel-density heatmap. Leaflet is used **on web only**; the native Map tab provides a browseable place list until a native map adapter is added. There is no shared backend, authentication or live user submissions.
+**On the website:** My Wander → Discovery Inbox, or directly /inbox. Paste a permitted link or note. WANDER saves its source URL with its original metadata if provided, removes common tracking parameters, detects duplicate source links and allows you to select an existing canonical place and collection. Unknown places stay in the inbox until confirmed. WANDER does **not** scrape the Instagram post or infer an unnamed hotel from the Reel URL.
 
-Editorial images in `src/media.ts` reference external Unsplash CDN content for prototype use. Replace with properly licensed and contributor-authorised media for production. OpenStreetMap tiles need usage-policy review; for real scale use a commercial or self-hosted tile provider. No social content is scraped.
+**On iOS/Android:** The project has an `expo-share-intent` SDK 54 plugin and native receiver. On an installed development/preview build, supported applications can send a text URL using the system share sheet (e.g. Instagram → Share → WANDER, when Instagram exposes the link to other apps). Shared URLs flow into the same local Discovery Inbox. This **cannot** work in Expo Go or a GitHub Pages website. Instagram Stories and private posts might not offer accessible share URLs.
 
-## EAS
-`app.json` and `eas.json` include Expo SDK 54 configuration. Replace `com.example.wander` placeholders, then:
+### Native development build setup
+
+Replace `com.example.wander` in `app.json` with unique package/bundle IDs, connect EAS, then:
 
 ```bash
 npx eas-cli@latest login
 npx eas-cli@latest init
 npx eas-cli@latest build:configure
-npx eas-cli@latest build --profile preview --platform android
+npx eas-cli@latest build --profile development --platform android
 ```
 
-Use `--platform ios` for iOS (appropriate Apple Developer credentials required). Do not commit any credentials.
+For iOS use `--platform ios` and configure Apple developer credentials. **Important:** SDK 54 uses `expo-share-intent` 5.x; its author documents an Xcode/patch-package workaround required on some SDK 54 iOS build configurations. Treat the iOS extension as unverified until a physical-device EAS build confirms it. Never ship it based only on a passing browser build.
 
-## Structure
+## Stored data
 
-- `app/` — screens and routes
-- `app/map.web.tsx` — interactive browser map
-- `app/map.tsx` — native browsing fallback
-- `src/ui.tsx` — reusable visual design system
-- `src/media.ts` — illustrative external photo URLs
-- `src/store.tsx` — local demo state
-- `src/data.ts` — seed place locations and recommendation records
-- `ROADMAP.md` — production build sequence
+WANDER preserves its previous AsyncStorage key `wander-v02` and upgrades it to include Inbox and Collections fields. No cloud account or cross-device sync yet. Import deduplication uses canonical source URL; different links to the same hotel remain separate source records, while a place has one canonical location ID. Matching is conservative: a place is suggested only if explicitly named in shared text, otherwise it remains unassigned. Users must confirm locations.
 
-## GitHub Pages
+## Architecture
 
-After pushing to main, `.github/workflows/deploy-web.yml` automatically exports and deploys the web version. The Pages source must be set to **GitHub Actions**. Deployment status: https://github.com/flaaasssh/Wander/actions
+- `src/discovery.ts`: canonical links, conservative match rules and model types
+- `src/store.tsx`: persistence, dedupe, save, collection management
+- `app/inbox.tsx`: reviewable discovery inbox and collections
+- `src/ShareRoot.native.tsx`, `src/ShareReceiver.native.tsx`: native share integration
+- `src/ShareRoot.web.tsx`, `src/ShareReceiver.web.tsx`: no-op web adapters
+- `app/map.web.tsx`: browser map and illustrated recommendation density
+- `ROADMAP.md`: product priorities 1–6
 
-## Product principles
+### Boundaries
 
-One canonical geographical place can have many independent contributors. A contributor's multiple content posts do not inflate a place's recommendation count. Sponsored recommendations are excluded from unlabelled popularity counts. Visit claims are distinct from verified visits. No recommendation should be attributed to a real influencer without evidence and permission.
+This is a demo: fictional creator endorsements and counts, approximate place coordinates, no permissions-based Instagram content API, no backend ingestion, no place geocoder and no cloud identity. Sharing content into WANDER must comply with the source app's sharing availability and licensing. Keep user-contributed data private until authentication, server validation and moderation are built.
