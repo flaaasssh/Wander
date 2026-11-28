@@ -65,3 +65,14 @@ Canonical places and contributor recommendations are separate. The count avoids 
 The map uses approximate coordinates on an illustrative shape, **not real tiles or a geospatial heat layer**. There is no backend authentication, public submission, cloud sync, social-content extraction, verification or moderation yet. Local storage is for demonstration only.
 
 **Validation:** this source was uploaded to GitHub and verified in the repository. npm dependency installation and execution on web/mobile have not yet been validated in this environment. Run the commands above and use the GitHub Actions results as an initial check.
+
+## Live browser preview (GitHub Pages)
+
+Automated web deployment is configured in `.github/workflows/deploy-web.yml`. After enabling Pages once, pushing to `main` builds the Expo web app and deploys it automatically.
+
+1. Open https://github.com/flaaasssh/Wander/settings/pages
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Check https://github.com/flaaasssh/Wander/actions for the **Publish web preview** workflow.
+4. After a successful deployment, visit https://flaaasssh.github.io/Wander/
+
+GitHub Pages serves a static browser demo; it does not run backend services or publish native iOS/Android builds. `app.config.js` applies the `/Wander` base URL only when `GITHUB_PAGES=true` during the hosted export; native routing remains unchanged. The SPA fallback copies `index.html` to `404.html` to support refreshing deep links.
