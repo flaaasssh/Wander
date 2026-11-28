@@ -1,14 +1,67 @@
-# WANDER
+# WANDER — Travel discovery platform (v0.2)
 
-Creator-powered travel discovery prototype built with React Native, Expo SDK 54 and Expo Router.
+A mobile-first React Native + Expo SDK 54 prototype for a creator-powered destination recommendation network.
 
-## Getting started
+**Current status:** demo application with local data and illustrative creator profiles. This is not a live recommendations service. Recommendation counts, profiles and place endorsements are examples.
+
+## Requirements
+
+- Node.js 22 LTS (or Node 20.19.4+)
+- npm
+- Expo / EAS account for cloud native builds
+- For iOS distribution: Apple Developer credentials and registered testing devices when required
+
+## Run locally
 
 ```bash
+git clone https://github.com/flaaasssh/Wander.git
+cd Wander
 npm install
-npx expo install --check
+npx expo install --fix
 npm run typecheck
+npx expo-doctor
 npm run web
 ```
 
-See `ROADMAP.md` for the production plan. Example places and contributor profiles are illustrative; this is a local-data prototype, not a live recommendation service.
+Use `npm start` for the Expo server, `npm run android` with an Android emulator or compatible device, and `npm run ios` with a macOS simulator. For SDK 54, use a compatible Expo Go client or an EAS development build. **Commit the generated package-lock.json** after the first successful dependency installation, and switch CI to `npm ci`.
+
+## Screens
+
+- Discover: destination search, category filters, recommended places
+- Map: schematic Koh Samui map with glow/pin modes driven by unique, non-sponsored recommendation counts
+- Creators: fictional creator/local/traveller profiles
+- Contribute: local-only recommendations, visit declaration, sponsorship disclosure, optional original source link
+- My Wander: saved locations, viewed history, following and settings
+- Dynamic place and creator detail pages
+
+## EAS builds
+
+Edit `app.json` to replace both `com.example.wander` placeholder identifiers with unique Android package and iOS bundle identifiers.
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init
+npx eas-cli@latest build:configure
+npx eas-cli@latest build --profile preview --platform android
+```
+
+For iOS use `--platform ios`; for production use `--profile production`. `eas init` links your Expo account and sets a project ID. Never commit credentials, tokens, signing keys or private user data.
+
+## Architecture
+
+- `app/`: Expo Router pages
+- `src/data.ts`: seed places and illustrative recommendations
+- `src/store.tsx`: persisted local demo state
+- `src/ui.tsx`: common UI elements and theme
+- `eas.json`: build profiles
+- `AGENTS.md`: AI/developer guidance
+- `ROADMAP.md`: production plan
+- `.github/workflows/check.yml`: dependency, type and web-export checks
+
+Canonical places and contributor recommendations are separate. The count avoids duplicate recommenders and excludes sponsored entries. Claimed visits aren't independently verified.
+
+## Limitations
+
+The map uses approximate coordinates on an illustrative shape, **not real tiles or a geospatial heat layer**. There is no backend authentication, public submission, cloud sync, social-content extraction, verification or moderation yet. Local storage is for demonstration only.
+
+**Validation:** this source was uploaded to GitHub and verified in the repository. npm dependency installation and execution on web/mobile have not yet been validated in this environment. Run the commands above and use the GitHub Actions results as an initial check.
