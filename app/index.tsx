@@ -61,6 +61,23 @@ export default function Discover(){
     <Text style={{color:'#CEDFD7',fontSize:14,lineHeight:23,maxWidth:600}}>Bring discoveries from social links into WANDER, connect them to real locations, and build collections that are actually useful when you travel.</Text>
     <View style={{flexDirection:'row',gap:10,flexWrap:'wrap'}}><Button label="Open my Discovery Inbox ↗" onPress={()=>router.push('/inbox')}/><Button label="Meet the people behind the places" active={false} onPress={()=>router.push('/creators')}/></View>
   </View>
+  <SectionTitle label="Stories worth following" sub="A little inspiration for the next place you save — find it on the map, then make it yours." action="Meet our contributors" onAction={()=>router.push('/creators')}/>
+  <View style={{flexDirection:'row',flexWrap:'wrap',gap:15}}>
+   {[
+    {title:'The art of doing less',category:'WATER & COAST',description:'Your next favourite beach might be hiding in plain sight.',img:images.hidden,id:'silver'},
+    {title:'Into the green',category:'JUNGLE & VIEWPOINTS',description:'Leave the familiar and find a view worth slowing down for.',img:images.canopy,id:'jungle'},
+    {title:'A table at golden hour',category:'FOOD & DRINK',description:'The kind of evening you wish would last longer.',img:images.sunset,id:'coco'}
+   ].map(story=><Pressable key={story.id} accessibilityRole="button" accessibilityLabel={'Explore story '+story.title} onPress={()=>{s.visit(story.id);router.push({pathname:'/place/[id]',params:{id:story.id}})}} style={{flex:1,flexBasis:260,minWidth:250,borderRadius:24,overflow:'hidden',backgroundColor:c.deep}}>
+     <Photo source={story.img} height={350}>
+      <View style={{flex:1,justifyContent:'flex-end',backgroundColor:'#081E1773',padding:21,gap:8}}>
+       <Text style={{color:c.lime,fontSize:10,letterSpacing:2,fontWeight:'900'}}>{story.category}</Text>
+       <Text style={{color:'white',fontSize:25,fontWeight:'900',letterSpacing:-.7,lineHeight:30}}>{story.title}</Text>
+       <Text style={{color:'#E0EDE2',fontSize:13,lineHeight:20}}>{story.description}</Text>
+       <Text style={{color:'white',fontSize:12,fontWeight:'900',marginTop:6}}>Explore story  ↗</Text>
+      </View>
+     </Photo>
+    </Pressable>)}
+  </View>
   <Text style={[styles.body,{textAlign:'center',fontSize:11}]}>WANDER concept preview · Sample imagery is editorial, not verified photographs of individual venues.</Text>
  </Screen>;
 }
