@@ -6,7 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import {useWander} from '../src/store';
 import {images} from '../src/media';
 import {Place,categories,people} from '../src/data';
-import {Screen,styles,c,BrandHeader,Tag,SectionTitle,Button,PlaceCard} from '../src/ui';
+import {Screen,styles,c,BrandHeader,Tag,SectionTitle,Button,PlaceCard,Photo} from '../src/ui';
 
 const center:Record<string,{coords:[number,number];zoom:number}>={'Koh Samui':{coords:[9.515,100.048],zoom:11},Phuket:{coords:[7.928,98.366],zoom:11}};
 function RealMap({destination,places,selected,mode,onSelect,count,tint}:{destination:string;places:Place[];selected:string|null;mode:'Glow'|'Pins';onSelect:(id:string)=>void;count:(id:string)=>number;tint:string}){
