@@ -113,7 +113,7 @@ export default function Map(){
   </View>
   <RealMap destination={destination} places={data} selected={selected} mode={mode} onSelect={onSelect} count={count} tint={tint}/>
   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:8,alignItems:'center'}}>
-   <View style={{flexDirection:'row',gap:8,alignItems:'center',flexWrap:'wrap'}}><Tag label={mode==='Glow'?'GLOW = RECOMMENDATIONS':'PINS = INDIVIDUAL PLACES'}/><Text style={[styles.body,{fontSize:11}]}>Demo data · Map © OpenStreetMap contributors</Text></View>
+   <View style={{flexDirection:'row',gap:8,alignItems:'center',flexWrap:'wrap'}}><Tag label={mode==='Glow'?'GLOW = RECOMMENDATIONS':'PINS = INDIVIDUAL PLACES'}/><Text style={[styles.body,{fontSize:11}]}>Demo data · Map © OpenStreetMap contributors · Destination photos individually credited</Text></View>
    <Button label="Import a place +" active={false} onPress={()=>router.push('/inbox')}/>
   </View>
   {picked?<View style={[styles.card,{flexDirection:'row',flexWrap:'wrap',alignItems:'stretch',gap:0}]}>
@@ -143,6 +143,7 @@ export default function Map(){
    </Pressable>)}
   </ScrollView>
   {data.length===0?<View style={{padding:20,backgroundColor:c.sage,borderRadius:16,gap:8}}><Text style={styles.heading}>Your map is waiting to be made.</Text><Text style={styles.body}>No places match these filters yet. Explore all contributors or save your first location.</Text><Button label="Show all recommendations" onPress={()=>{C('All');F('Everyone')}}/></View>:null}
+  <Button label="Photo credits & licences ↗" active={false} onPress={()=>router.push('/credits')}/>
   <View style={{backgroundColor:c.deep,padding:24,borderRadius:23,gap:12}}>
    <Text style={{color:'white',fontSize:27,fontWeight:'900'}}>The best places are worth sharing.</Text>
    <Text style={{color:'#D9E7DC',lineHeight:23}}>Save something that inspires you, build a collection and rediscover it when you're ready to go.</Text>
