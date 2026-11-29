@@ -48,3 +48,21 @@ test('save a location and import an inbox link',async({page})=>{
  await saveButton.click();
  await expect(page.getByText('✓ Saved to map')).toBeVisible();
 });
+
+test('editorial story opens place details and can be saved',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('button',{name:'Explore story The art of doing less'}).click();
+ await expect(page.getByText('The kind of coastline you remember.')).toBeVisible();
+ await page.getByRole('button',{name:'Save this place'}).click();
+ await expect(page.getByRole('button',{name:'Remove saved place'})).toBeVisible();
+ await page.getByRole('button',{name:'Find this place on the map'}).click();
+ await expect(page.getByText('The world, recommended.')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Explore this place ↗'})).toBeVisible();
+});
+test('the map discovery rail selects a place and opens its detail',async({page})=>{
+ await page.goto('/map');
+ await page.getByRole('button',{name:'Select Silver Beach on map'}).click();
+ await expect(page.getByRole('button',{name:'Explore this place ↗'})).toBeVisible();
+ await page.getByRole('button',{name:'Explore this place ↗'}).click();
+ await expect(page.getByText('The kind of coastline you remember.')).toBeVisible();
+});
