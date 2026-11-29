@@ -66,3 +66,17 @@ test('the map discovery rail selects a place and opens its detail',async({page})
  await page.getByRole('button',{name:'Explore this place ↗'}).click();
  await expect(page.getByText('The kind of coastline you remember.')).toBeVisible();
 });
+
+test('photo library clearly attributes exact locations and area imagery',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('button',{name:'View photographers & image licences ↗'}).click();
+ await expect(page.getByText('Real places. Real photographers.')).toBeVisible();
+ await expect(page.getByText('Fabio Achilli')).toBeVisible();
+ await page.getByRole('button',{name:'WANDER home'}).click();
+ await page.getByRole('button',{name:'Open Silver Beach'}).click();
+ await expect(page.getByText('PHOTOGRAPHED HERE').first()).toBeVisible();
+ await expect(page.getByText('Fabio Achilli / Wikimedia Commons').first()).toBeVisible();
+ await page.getByRole('button',{name:'← Back to Discover'}).click();
+ await page.getByRole('button',{name:'Open Coco Tam’s'}).click();
+ await expect(page.getByText('DESTINATION IMAGE · NOT VENUE').first()).toBeVisible();
+});
