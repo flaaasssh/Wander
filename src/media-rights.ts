@@ -34,5 +34,5 @@ export const photoByKey:Record<string,string>={
 export const images:Record<string,string>=Object.fromEntries(
  Object.entries(photoByKey).map(([key,id])=>[key,library[id].url])
 );
-export function creditFor(key:string):PhotoAsset|undefined {return library[photoByKey[key]||key]}
+export function creditFor(key:string):PhotoAsset|undefined {const asset=library[photoByKey[key]||key];if(!asset)return undefined;return (['fisher','silver','silverDetail','old','oldDetail','oldAlt'].includes(key)?asset:{...asset,scope:'area' as const});}
 export function isVerifiedPlacePhoto(key:string):boolean{return creditFor(key)?.scope==='exact'}
