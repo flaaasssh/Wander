@@ -4,16 +4,16 @@ import {router,useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {people} from '../../src/data';
 import {useWander} from '../../src/store';
-import {Screen,styles,Button,PlaceCard,Photo,Tag,BrandHeader,SectionTitle,c} from '../../src/ui';
-import {images} from '../../src/media';
+import {Screen,styles,Button,PlaceCard,Photo,Tag,BrandHeader,SectionTitle,c,PhotoCredit} from '../../src/ui';
+import {images,creditFor} from '../../src/media';
 
-const gallery:Record<string,string[]>={
- fisher:[images.fisher,images.coco,images['Koh Samui']],
- silver:[images.silver,images.coast,images.forest],
- coco:[images.coco,images['Koh Samui'],images.sanctuary],
- jungle:[images.jungle,images.forest,images['Koh Samui']],
- stay:[images.stay,images.sanctuary,images.coast],
- old:[images.old,images.Phuket,images.thailand]
+const galleryKeys:Record<string,string[]>={
+ fisher:['fisher','Koh Samui','silver'],
+ silver:['silver','silverDetail','Koh Samui'],
+ coco:['coco','Koh Samui','fisher'],
+ jungle:['jungle','Koh Samui','silver'],
+ stay:['stay','Koh Samui','silver'],
+ old:['old','oldDetail','oldAlt']
 };
 const notes:Record<string,{eyebrow:string;line:string;details:string}>={
  fisher:{eyebrow:'THE ISLAND EDIT',line:'A little more soul, a little less ordinary.',details:'A lively coastal neighbourhood to wander, linger and discover at your own pace.'},
@@ -33,7 +33,8 @@ export default function PlaceDetail(){
  const r=s.recs.filter(x=>x.placeId===p.id);
  const near=s.places.filter(x=>x.id!==p.id&&x.destination===p.destination);
  const story=notes[p.id]||{eyebrow:'THE WANDER EDIT',line:'Go beyond the familiar.',details:p.description};
- const photos=gallery[p.id]||[images[p.id]||images.thailand,images.coast,images.wander];
+ const photoKeys=galleryKeys[p.id]||[p.id,'Koh Samui','old'];
+ const photos=photoKeys.map(key=>images[key]||images.thailand);
  const saved=s.saved.includes(p.id);
  const goMap=()=>router.push({pathname:'/map',params:{destination:p.destination,place:p.id}});
  const directions=()=>Linking.openURL('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' '+p.destination+', Thailand')).catch(()=>{});
@@ -59,6 +60,7 @@ export default function PlaceDetail(){
     </View>
    </Photo>
   </View>
+  <PhotoCredit photoKey={photoKeys[0]}/>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:18,alignItems:'flex-start'}}>
    <View style={{flex:2,flexBasis:420,gap:18}}>
     <Text style={styles.eyebrow}>THE WANDER PERSPECTIVE</Text>
@@ -79,9 +81,9 @@ export default function PlaceDetail(){
    </View>
   </View>
   <View style={{flexDirection:'row',gap:13,flexWrap:'wrap'}}>
-   {photos.slice(1).map((img,i)=><View key={i} style={{flex:1,flexBasis:260,minWidth:180,borderRadius:22,overflow:'hidden'}}><Photo source={img} height={250}><View style={{backgroundColor:'#0B22195C',padding:15}}><Text style={{fontSize:11,color:'white',fontWeight:'800',letterSpacing:1.1}}>VISUAL JOURNAL / {i+1}</Text></View></Photo></View>)}
+   {photos.slice(1).map((img,i)=><View key={i} style={{flex:1,flexBasis:260,minWidth:180,borderRadius:22,overflow:'hidden',backgroundColor:c.white}}><Photo source={img} height={250}><View style={{backgroundColor:'#0B22195C',padding:15}}><Text style={{fontSize:11,color:'white',fontWeight:'800',letterSpacing:1.1}}>{creditFor(photoKeys[i+1])?.scope==='exact'?'THE PLACE · DOCUMENTED':'FROM THE DESTINATION'} / {i+1}</Text></View></Photo><View style={{padding:10}}><PhotoCredit photoKey={photoKeys[i+1]} compact/></View></View>)}
   </View>
-  <Text style={[styles.body,{fontSize:11}]}>Editorial mood photography is illustrative and may not depict the exact property or location.</Text>
+  <Text style={[styles.body,{fontSize:11}]}>WANDER shows photographed locations when documented. Surrounding-area photography is labelled clearly and does not claim to show the business itself. Tap photo credits for licensing.</Text>
   <SectionTitle label="The people behind this place" sub="Explore individual voices rather than anonymous star ratings."/>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:14}}>
    {(showAll?r:r.slice(0,3)).map(rec=>{
