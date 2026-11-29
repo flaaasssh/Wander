@@ -101,7 +101,7 @@ export default function Map(){
   </View>
   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:14,alignItems:'center'}}>
    <View style={{gap:5}}><Text style={styles.eyebrow}>EXPLORE THE ISLANDS</Text><Text style={styles.heading}>Choose your destination</Text></View>
-   <View style={{flexDirection:'row',flexWrap:'wrap',gap:9}}>{['Koh Samui','Phuket'].map(d=><Button key={d} label={d===destination?'✓ '+d:d} active={destination===d} onPress={()=>{D(d);S(null);C('All')}}/>)}</View>
+   <View style={{flexDirection:'row',flexWrap:'wrap',gap:9}}>{['Koh Samui','Phuket'].map(d=><Button key={d} label={d} active={destination===d} onPress={()=>{D(d);S(null);C('All')}}/>)}</View>
   </View>
   <View style={{padding:18,backgroundColor:c.white,borderRadius:23,gap:14,borderWidth:1,borderColor:c.line}}>
    <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:10}}>
