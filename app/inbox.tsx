@@ -32,7 +32,7 @@ function InboxCard({item}:{item:InboxItem}){
       <Text style={styles.body}>Collection</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:7}}>{s.collections.map(col=><Button key={col.id} label={col.name} active={collectionId===col.id} onPress={()=>C(col.id)}/>)}</ScrollView>
       {assigned?<Text style={styles.body}>Selected: {assigned.name} · {assigned.destination}</Text>:<Text style={styles.body}>No location selected. This link will remain in your inbox until you match it.</Text>}
-      <Button label="Save place to my map" onPress={()=>{if(assigned){s.saveInbox(item.id,assigned.id,collectionId);X(false);}}}/>
+      <Button label="Save place to my map" disabled={!assigned} onPress={()=>{if(assigned){s.saveInbox(item.id,assigned.id,collectionId);X(false);}}}/>
       <Button label="Remove this import" active={false} onPress={()=>s.removeInbox(item.id)}/>
     </View>:null}
  </View>;
@@ -52,7 +52,7 @@ export default function Inbox(){
   <View style={[styles.card,{padding:17,gap:11}]}>
     <Text style={styles.heading}>Quick-save a discovery</Text>
     <Input value={input} onChangeText={I} placeholder="Paste an Instagram / TikTok / YouTube link"/>
-    <Button label="Import to my inbox →" onPress={add}/>
+    <Button label="Import to my inbox →" disabled={!input.trim()} onPress={add}/>
     {notice?<Text style={styles.body} accessibilityLiveRegion="polite">{notice}</Text>:null}
     <Text style={styles.body}>On iOS or Android, use Share → WANDER once you've installed the native EAS build. On web, paste a link here.</Text>
   </View>
@@ -61,7 +61,7 @@ export default function Inbox(){
     {s.inbox.length?s.inbox.map(item=><InboxCard key={item.id} item={item}/>):<View style={[styles.card,{padding:22,gap:10}]}><Text style={styles.heading}>Your next discovery starts anywhere.</Text><Text style={styles.body}>Save an Instagram Reel, a restaurant link, a beach guide or simply a note. The original source stays attached.</Text></View>}
   </>:<><SectionTitle label="Your collections" sub="Choose a trip or theme to organise your saved map favourites."/>
      {s.collections.map(col=>{const saved=s.inbox.filter(i=>i.status==='saved'&&i.collectionIds.includes(col.id));return <View key={col.id} style={[styles.card,{padding:18,gap:10}]}><Text style={styles.heading}>{col.name}</Text><Text style={styles.body}>{saved.length} imported discoveries</Text>{saved.map(item=><Pressable key={item.id} onPress={()=>{if(item.placeId)router.push({pathname:'/place/[id]',params:{id:item.placeId}})}}><Text style={{fontWeight:'700',color:c.green}}>{s.places.find(p=>p.id===item.placeId)?.name||item.title} ↗</Text></Pressable>)}</View>})}
-     <View style={[styles.card,{padding:17,gap:10}]}><Text style={styles.heading}>Create a collection</Text><Input value={collectionName} onChangeText={CN} placeholder="e.g. Koh Samui 2027"/><Button label="Create collection" onPress={()=>{s.addCollection(collectionName);CN('')}}/></View>
+     <View style={[styles.card,{padding:17,gap:10}]}><Text style={styles.heading}>Create a collection</Text><Input value={collectionName} onChangeText={CN} placeholder="e.g. Koh Samui 2027"/><Button label="Create collection" disabled={!collectionName.trim()} onPress={()=>{s.addCollection(collectionName);CN('')}}/></View>
    </>}
  </Screen>;
 }
