@@ -20,8 +20,7 @@ export default function Discover(){
       <Photo source={images.hero} height={475}>
         <View style={{flex:1,justifyContent:'flex-end',padding:28,backgroundColor:'#102C2980',gap:15}}>
           <Tag label="CURATED DISCOVERY · THAILAND" dark/>
-          <Text style={{fontSize:45,lineHeight:49,fontWeight:'900',letterSpacing:-1.7,color:'white',maxWidth:560}}>Go somewhere{'
-'}worth remembering.</Text>
+          <Text style={{fontSize:45,lineHeight:49,fontWeight:'900',letterSpacing:-1.7,color:'white',maxWidth:560}}>Go somewhere. Find your next escape.</Text>
           <Text style={{fontSize:15,lineHeight:24,color:'#F3F7EF',maxWidth:420}}>A world of beautiful places, shared by people who know them. Collect discoveries, find your next escape and make it your own.</Text>
           <View style={{flexDirection:'row',flexWrap:'wrap',gap:10,marginTop:5}}>
             <Pressable accessibilityRole="button" accessibilityLabel="Explore the interactive map" onPress={()=>router.push('/map')} style={{backgroundColor:c.lime,borderRadius:13,paddingVertical:14,paddingHorizontal:20}}><Text style={{fontWeight:'900',color:c.green,fontSize:13}}>Explore the map  ↗</Text></Pressable>
