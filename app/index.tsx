@@ -78,6 +78,7 @@ export default function Discover(){
      </Photo>
     </Pressable>)}
   </View>
-  <Text style={[styles.body,{textAlign:'center',fontSize:11}]}>WANDER concept preview · Sample imagery is editorial, not verified photographs of individual venues.</Text>
+  <Button label="View photographers & image licences ↗" active={false} onPress={()=>router.push('/credits')}/>
+  <Text style={[styles.body,{textAlign:'center',fontSize:11}]}>WANDER concept preview · Photos are sourced and credited; venue photographs are labelled separately.</Text>
  </Screen>;
 }
