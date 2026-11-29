@@ -9,7 +9,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "doctor": "npx expo-doctor"
+    "doctor": "npx expo-doctor",
+    "test:web": "playwright test"
   },
   "dependencies": {
     "expo": "~54.0.0",
@@ -32,7 +33,9 @@
   },
   "devDependencies": {
     "@types/react": "~19.1.0",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.2",
+    "@playwright/test": "^1.56.1",
+    "serve": "^14.2.4"
   },
   "engines": {
     "node": ">=20.19.4"
