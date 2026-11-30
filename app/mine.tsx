@@ -1,13 +1,13 @@
 import React,{useState} from 'react';
 import {Text,View,ScrollView} from 'react-native';
-import {router} from 'expo-router';
+import {router,useLocalSearchParams} from 'expo-router';
 import {Screen,styles,Button,PlaceCard,BrandHeader,Tag,SectionTitle,c,Photo,Input} from '../src/ui';
 import {useWander} from '../src/store';
 import {people} from '../src/data';
 import {images} from '../src/media';
 import {Trips} from '../src/Trips';
 export default function Mine(){
- const s=useWander();const [tab,T]=useState('Saved');const [name,N]=useState('');
+ const s=useWander();const {tab:initialTab}=useLocalSearchParams<{tab?:string}>();const [tab,T]=useState(initialTab==='Trips'?'Trips':'Saved');const [name,N]=useState('');
  const [collection,C]=useState('');const [destination,D]=useState('All');
  const items=tab==='History'?s.history:s.saved;
  const saved=s.places.filter(p=>s.saved.includes(p.id));
