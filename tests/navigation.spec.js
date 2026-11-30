@@ -3,6 +3,7 @@ const {test,expect}=require('@playwright/test');
 test('all primary sections and navigation work',async({page})=>{
  await page.goto('/');
  await expect(page.getByText('There is more out there.')).toBeVisible();
+ await expect(page.getByText('Places worth finding')).toHaveCount(0);
  await page.getByRole('button',{name:'Explore the interactive map'}).click();
  await expect(page.getByText('The world, recommended.')).toBeVisible();
  await page.getByRole('button',{name:'Creators',exact:true}).first().click();
@@ -18,11 +19,11 @@ test('all primary sections and navigation work',async({page})=>{
 });
 
 test('destination and search buttons lead to relevant content',async({page})=>{
- await page.goto('/');
+ await page.goto('/discover');
  await page.getByRole('button',{name:'Explore Phuket'}).click();
  await expect(page.getByText('Phuket', {exact:true}).first()).toBeVisible();
  await expect(page.getByText('Phuket Old Town').first()).toBeVisible();
- await page.getByRole('button',{name:'WANDER home'}).click();
+ await page.getByRole('button',{name:'Discover',exact:true}).first().click();
  await page.getByPlaceholder('Search an island, beach, restaurant or stay…').fill('notarealplace');
  await expect(page.getByText('No matches this time.')).toBeVisible();
  await page.getByRole('button',{name:'Clear filters'}).click();
@@ -30,7 +31,7 @@ test('destination and search buttons lead to relevant content',async({page})=>{
 });
 
 test('save a location and import an inbox link',async({page})=>{
- await page.goto('/');
+ await page.goto('/discover');
  await page.getByRole('button',{name:'Save place'}).first().click();
  await page.getByRole('button',{name:'My Wander',exact:true}).first().click();
  await expect(page.getByText('1', {exact:true}).first()).toBeVisible();
@@ -50,7 +51,7 @@ test('save a location and import an inbox link',async({page})=>{
 });
 
 test('editorial story opens place details and can be saved',async({page})=>{
- await page.goto('/');
+ await page.goto('/discover');
  await page.getByRole('button',{name:'Explore story The art of doing less'}).click();
  await expect(page.getByText('The kind of coastline you remember.')).toBeVisible();
  await page.getByRole('button',{name:'Save this place'}).click();
@@ -94,6 +95,16 @@ test('scrolling reveals connected globe branches in order on mobile',async({page
  expect(overflow).toBeLessThanOrEqual(1);
  await portal.getByRole('button',{name:'My trips',exact:true}).click();
  await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
+ await expect(page).toHaveURL(/\/trips$/);
+ await page.reload();
+ await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
+ await page.goto('/mine?tab=Trips');
+ await expect(page).toHaveURL(/\/trips$/);
+ await page.goto('/');
+ await scrollTo(.87);
+ await portal.getByRole('button',{name:'Continue to Discover ↗'}).click();
+ await expect(page).toHaveURL(/\/discover$/);
+ await expect(page.getByText('Places worth finding')).toBeVisible();
 });
 
 test('exploded Earth interaction can disassemble and reassemble',async({page})=>{

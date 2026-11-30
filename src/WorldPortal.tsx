@@ -11,7 +11,7 @@ const links=[
  {title:'Explore map',sub:'Find your next somewhere',icon:'map-outline' as const,route:'/map'},
  {title:'Creators',sub:'Follow a local point of view',icon:'people-outline' as const,route:'/creators'},
  {title:'Save a find',sub:'Keep everything inspiring',icon:'bookmark-outline' as const,route:'/inbox'},
- {title:'My trips',sub:'Turn discoveries into plans',icon:'airplane-outline' as const,route:'/mine?tab=Trips'},
+ {title:'My trips',sub:'Turn discoveries into plans',icon:'airplane-outline' as const,route:'/trips'},
 ];
 export default function WorldPortal(){
  const {width}=useWindowDimensions();const [reduced,setReduced]=useState(false);
@@ -48,5 +48,8 @@ export default function WorldPortal(){
     <Text style={{fontSize:11,color:'#E6BB9B'}}>{String(i+1).padStart(2,'0')}</Text><Ionicons name={s.icon} size={21} color="#F1D9BF"/><View style={{flex:1,gap:3}}><Text style={{color:'white',fontSize:15,fontWeight:'600'}}>{s.title}</Text><Text style={{color:'#A8BDC5',fontSize:11}}>{s.sub}</Text></View><Ionicons name="arrow-forward" color="#F1D9BF" size={18}/>
    </Pressable>)}
   </View>
+  <Pressable accessibilityRole="button" onPress={()=>router.push('/discover')} style={{alignSelf:'flex-start',paddingVertical:12}}>
+   <Text style={{color:'#F1D9BF',fontWeight:'700'}}>Continue to Discover ↗</Text>
+  </Pressable>
  </View>;
 }
