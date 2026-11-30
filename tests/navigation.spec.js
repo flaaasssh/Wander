@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 
 test('all primary sections and navigation work',async({page})=>{
  await page.goto('/');
- await expect(page.getByText('Go somewhere')).toBeVisible();
+ await expect(page.getByText('There is more out there.')).toBeVisible();
  await page.getByRole('button',{name:'Explore the interactive map'}).click();
  await expect(page.getByText('The world, recommended.')).toBeVisible();
  await page.getByRole('button',{name:'Creators',exact:true}).first().click();
@@ -14,7 +14,7 @@ test('all primary sections and navigation work',async({page})=>{
  await page.getByRole('button',{name:'Open Discovery Inbox',exact:true}).click();
  await expect(page.getByText('Discovery Inbox.')).toBeVisible();
  await page.getByRole('button',{name:'WANDER home'}).click();
- await expect(page.getByText('Go somewhere')).toBeVisible();
+ await expect(page.getByText('There is more out there.')).toBeVisible();
 });
 
 test('destination and search buttons lead to relevant content',async({page})=>{
@@ -77,4 +77,16 @@ test('globe portal reveals navigation and keeps mobile viewport usable',async({p
  expect(overflow).toBeLessThanOrEqual(1);
  await page.getByRole('button',{name:'My trips',exact:true}).click();
  await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
+});
+
+test('exploded Earth interaction can disassemble, reassemble, and replay',async({page})=>{
+ await page.goto('/');
+ const trigger=page.getByRole('button',{name:'EXPLORE THE WORLD WITHIN'});
+ await expect(trigger).toBeVisible();
+ await trigger.click();
+ await expect(page.getByRole('button',{name:'REASSEMBLE THE WORLD'})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'REASSEMBLE THE WORLD'}).click();
+ await expect(trigger).toHaveAttribute('aria-pressed','false');
+ await page.getByRole('button',{name:'Replay Earth opening animation'}).click();
+ await expect(trigger).toBeVisible();
 });
