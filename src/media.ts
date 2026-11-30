@@ -3,6 +3,8 @@
 const u=(id:string,w=1200)=>'https://images.unsplash.com/'+id+'?auto=format&fit=crop&w='+w+'&q=86';
 export const images:Record<string,string>={
  hero:u('photo-1507525428034-b723cf961d3e',1800),
+ // Marissa Grootes / Unsplash (free Unsplash License), travel essentials & suitcase.
+ suitcase:u('photo-1502301197179-65228ab57f78',1200),
  coast:u('photo-1510414842594-a61c69b5ae57',1200),
  hidden:u('photo-1500375592092-40eb2168fd21',1300),
  sunset:u('photo-1500530855697-b586d89ba3ee',1300),
