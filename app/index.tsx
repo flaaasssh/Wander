@@ -44,7 +44,7 @@ export default function Discover(){
     </View>
     <View style={{flexDirection:mobile?'column':'row',gap:11,alignItems:'stretch'}}>
       <Pressable accessibilityRole="button" accessibilityLabel="Explore Koh Samui" onPress={()=>go('Koh Samui')} style={{flex:mobile?undefined:1.3,borderRadius:6,overflow:'hidden',minWidth:0}}>
-        <Photo source={images.wander} height={mobile?305:450}>
+        <Photo source={images.suitcase} height={mobile?305:450}>
           <View style={{flex:1,justifyContent:'flex-end',padding:24,backgroundColor:'#07192465'}}>
             <Text style={{color:'#F7DAC1',fontSize:10,letterSpacing:2,fontWeight:'700'}}>THE TRAVEL NOTES</Text>
             <Text style={{fontSize:mobile?32:42,fontFamily:'serif',lineHeight:mobile?38:46,color:'white'}}>Pack light.\nFeel more.</Text>
@@ -117,6 +117,6 @@ export default function Discover(){
      </Photo>
     </Pressable>)}
   </View>
-  <Text style={[styles.body,{textAlign:'center',fontSize:11}]}>WANDER concept preview · Sample imagery is editorial, not verified photographs of individual venues.</Text>
+  <Text style={[styles.body,{textAlign:'center',fontSize:11}]}>WANDER concept preview · Editorial images are illustrative, not venue-verified. Suitcase photo: Marissa Grootes / Unsplash. Globe: NASA Blue Marble.</Text>
  </Screen>;
 }
