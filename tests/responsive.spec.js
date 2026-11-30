@@ -1,0 +1,49 @@
+const {devices, expect, test} = require('@playwright/test');
+
+test.use({...devices['iPhone SE'], defaultBrowserType: 'chromium'});
+
+test.describe('iPhone-width layout', () => {
+  async function expectToFit(element) {
+    await expect(element).toBeVisible();
+    const bounds = await element.boundingBox();
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(375);
+  }
+
+  const screens = [
+    ['/', 'Go somewhere. Find your next escape.'],
+    ['/map', 'The world, recommended.'],
+    ['/creators', 'Good places. Great people.'],
+    ['/contribute', 'Every place has a story.'],
+    ['/mine', 'My Wander.'],
+    ['/inbox', 'Discovery Inbox.'],
+  ];
+
+  for (const [path, heading] of screens) {
+    test(`${path} fits a 375px viewport`, async ({page}) => {
+      await page.goto(path);
+      await expectToFit(page.getByText(heading, {exact: true}));
+      await expectToFit(page.getByRole('button', {name: 'Open Discovery Inbox', exact: true}));
+      const screen = page.getByRole('button', {name: 'WANDER home'}).locator('xpath=../../..');
+      await expect.poll(() => screen.evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0);
+    });
+  }
+
+  test('Discover cards and hero actions fit side to side', async ({page}) => {
+    await page.goto('/');
+    for (const name of ['Explore the interactive map', 'Save a travel discovery', 'Explore Phuket', 'Open Silver Beach', 'Explore story The art of doing less']) {
+      await expectToFit(page.getByRole('button', {name, exact: true}));
+    }
+  });
+
+  test('map selection and place details fit at 375px', async ({page}) => {
+    await page.goto('/map');
+    await expectToFit(page.getByLabel('English-first interactive map of Wander recommendations'));
+    await page.getByRole('button', {name: 'Select Silver Beach on map'}).click();
+    const details = page.getByRole('button', {name: /Explore this place/});
+    await expectToFit(details);
+    await details.click();
+    await expectToFit(page.getByText('The kind of coastline you remember.'));
+    await expectToFit(page.getByRole('button', {name: 'Find this place on the map'}));
+  });
+});

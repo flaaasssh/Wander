@@ -16,7 +16,7 @@ export default function Discover(){
  return <Screen>
   <BrandHeader/>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:13,alignItems:'stretch'}}>
-    <View style={{flexBasis:570,flexGrow:2,minWidth:275,borderRadius:27,overflow:'hidden',backgroundColor:c.green}}>
+    <View style={[styles.column,{flexBasis:570,flexGrow:2,borderRadius:27,overflow:'hidden',backgroundColor:c.green}]}>
       <Photo source={images.hero} height={475}>
         <View style={{flex:1,justifyContent:'flex-end',padding:28,backgroundColor:'#102C2980',gap:15}}>
           <Tag label="CURATED DISCOVERY · THAILAND" dark/>
@@ -29,7 +29,7 @@ export default function Discover(){
         </View>
       </Photo>
     </View>
-    <View style={{flexBasis:265,flexGrow:1,gap:13,minWidth:220}}>
+    <View style={[styles.column,{flexBasis:265,flexGrow:1,gap:13}]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Explore Koh Samui" onPress={()=>go('Koh Samui')} style={{borderRadius:24,overflow:'hidden',backgroundColor:c.green}}>
         <Photo source={images['Koh Samui']} height={231}><View style={{padding:19,backgroundColor:'#12352C77',gap:5}}><Text style={{color:'#DAEDC8',fontSize:10,letterSpacing:2,fontWeight:'800'}}>ISLAND EDITION</Text><Text style={{color:'white',fontSize:24,fontWeight:'900'}}>Koh Samui</Text><Text style={{color:'white',fontWeight:'700',fontSize:12}}>Explore island favourites  ↗</Text></View></Photo>
       </Pressable>
@@ -51,10 +51,10 @@ export default function Discover(){
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{categories.map(x=><Button key={x} label={x} active={cat===x} onPress={()=>C(x)}/>)}</ScrollView>
   </View>
   <SectionTitle label="Places worth finding" sub="A few handpicked directions for your next adventure. Locations are real; recommendations remain illustrative." action="Explore all on the map" onAction={()=>router.push('/map')}/>
-  <View style={{flexDirection:'row',flexWrap:'wrap',gap:18}}>{places.map(p=><View key={p.id} style={{flexBasis:295,flexGrow:1,maxWidth:565,minWidth:265}}><PlaceCard p={p}/></View>)}</View>
+  <View style={{flexDirection:'row',flexWrap:'wrap',gap:18}}>{places.map(p=><View key={p.id} style={[styles.column,{flexBasis:295,flexGrow:1,maxWidth:565}]}><PlaceCard p={p}/></View>)}</View>
   {!places.length?<View style={{padding:22,borderRadius:17,backgroundColor:'white',gap:12}}><Text style={styles.heading}>No matches this time.</Text><Text style={styles.body}>Try another category or explore both destinations.</Text><Button label="Clear filters" onPress={()=>{Q('');C('All');D('All')}}/></View>:null}
   <SectionTitle label="The destinations calling" sub="Travel further with place-based recommendations and collections."/>
-  <View style={{flexDirection:'row',gap:15,flexWrap:'wrap'}}><View style={{flexBasis:320,flexGrow:1}}><CollectionBanner title="Koh Samui, beyond the beach" subtitle="Sea-view stays, secret coves and vibrant evenings" img={images['Koh Samui']} onPress={()=>go('Koh Samui')}/></View><View style={{flexBasis:320,flexGrow:1}}><CollectionBanner title="The Phuket edit" subtitle="Old town stories and turquoise-water days" img={images.Phuket} onPress={()=>go('Phuket')}/></View></View>
+  <View style={{flexDirection:'row',gap:15,flexWrap:'wrap'}}><View style={[styles.column,{flexBasis:320,flexGrow:1}]}><CollectionBanner title="Koh Samui, beyond the beach" subtitle="Sea-view stays, secret coves and vibrant evenings" img={images['Koh Samui']} onPress={()=>go('Koh Samui')}/></View><View style={[styles.column,{flexBasis:320,flexGrow:1}]}><CollectionBanner title="The Phuket edit" subtitle="Old town stories and turquoise-water days" img={images.Phuket} onPress={()=>go('Phuket')}/></View></View>
   <View style={{borderRadius:25,backgroundColor:c.deep,padding:26,gap:13,overflow:'hidden'}}>
     <Tag label="COLLECT YOUR WORLD" dark/>
     <Text style={{color:'white',fontSize:29,letterSpacing:-.9,fontWeight:'900'}}>That place you saw on Instagram? {'\n'}Don't lose it.</Text>
@@ -67,7 +67,7 @@ export default function Discover(){
     {title:'The art of doing less',category:'WATER & COAST',description:'Your next favourite beach might be hiding in plain sight.',img:images.hidden,id:'silver'},
     {title:'Into the green',category:'JUNGLE & VIEWPOINTS',description:'Leave the familiar and find a view worth slowing down for.',img:images.canopy,id:'jungle'},
     {title:'A table at golden hour',category:'FOOD & DRINK',description:'The kind of evening you wish would last longer.',img:images.sunset,id:'coco'}
-   ].map(story=><Pressable key={story.id} accessibilityRole="button" accessibilityLabel={'Explore story '+story.title} onPress={()=>{s.visit(story.id);router.push({pathname:'/place/[id]',params:{id:story.id}})}} style={{flex:1,flexBasis:260,minWidth:250,borderRadius:24,overflow:'hidden',backgroundColor:c.deep}}>
+   ].map(story=><Pressable key={story.id} accessibilityRole="button" accessibilityLabel={'Explore story '+story.title} onPress={()=>{s.visit(story.id);router.push({pathname:'/place/[id]',params:{id:story.id}})}} style={[styles.column,{flexGrow:1,flexBasis:260,borderRadius:24,overflow:'hidden',backgroundColor:c.deep}]}>
      <Photo source={story.img} height={350}>
       <View style={{flex:1,justifyContent:'flex-end',backgroundColor:'#081E1773',padding:21,gap:8}}>
        <Text style={{color:c.lime,fontSize:10,letterSpacing:2,fontWeight:'900'}}>{story.category}</Text>
