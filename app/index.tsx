@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {Text,View,Pressable,ScrollView,useWindowDimensions} from 'react-native';
+import {Ionicons} from '@expo/vector-icons';
 import {router} from 'expo-router';
 import {Screen,styles,BrandHeader,Input,Photo,SectionTitle,PlaceCard,Tag,CollectionBanner,Button,c} from '../src/ui';
 import {useWander} from '../src/store';
@@ -13,6 +14,8 @@ export default function Discover(){
  const [q,Q]=useState('');
  const [cat,C]=useState('All');
  const [dest,D]=useState('All');
+ const moods=[{title:'The coast is calling',subtitle:'Slow mornings, blue water',category:'Beaches',icon:'water-outline' as const},{title:'A room with a view',subtitle:'Stays worth escaping for',category:'Hotels',icon:'bed-outline' as const},{title:'After the golden hour',subtitle:'Tables, drinks and flavours',category:'Food & Drink',icon:'wine-outline' as const},{title:'Get a little lost',subtitle:'Streets and local experiences',category:'Experiences',icon:'trail-sign-outline' as const}];
+ const chooseMood=(category:string)=>{C(category);D('All');Q('');};
  const places=s.places.filter(p=>(dest==='All'||p.destination===dest)&&(cat==='All'||p.category===cat)&&(p.name+' '+p.description+' '+p.destination).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>s.count(b.id)-s.count(a.id));
  const go=(destination:string)=>router.push({pathname:'/map',params:{destination}});
  return <Screen>
@@ -40,6 +43,31 @@ export default function Discover(){
         <Photo source={images.Phuket} height={mobile?190:262}><View style={{flex:1,justifyContent:'flex-end',padding:mobile?12:20,backgroundColor:'#123A4D66',gap:5}}><Text style={{color:'#F4D4BA',fontSize:9,letterSpacing:1.6,fontWeight:'700'}}>COASTAL JOURNALS</Text><Text style={{color:'white',fontSize:mobile?19:28,fontWeight:'700'}}>Phuket</Text><Text style={{color:'white',fontWeight:'600',fontSize:11}}>Follow the coast  ↗</Text></View></Photo>
       </Pressable>
     </View>
+  </View>
+  <View style={{flexDirection:mobile?'column':'row',gap:mobile?12:20,alignItems:mobile?'stretch':'center',justifyContent:'space-between',paddingVertical:mobile?9:17,borderBottomWidth:1,borderBottomColor:c.line}}>
+    <View style={{flex:1,gap:5}}>
+      <Text style={{fontSize:mobile?20:23,color:c.dark,fontWeight:'600',letterSpacing:-.6}}>Your world is taking shape.</Text>
+      <Text style={[styles.body,{maxWidth:520}]}>{s.saved.length?s.saved.length+' '+(s.saved.length===1?'place':'places')+' saved so far. Pick up where you left off.':'See a place you love? Save it here, then build a trip around it.'}</Text>
+    </View>
+    <View style={{flexDirection:'row',gap:10,flexWrap:'wrap'}}>
+      <Pressable accessibilityRole="button" accessibilityLabel="View my saved places" onPress={()=>router.push('/mine')} style={{backgroundColor:c.white,borderWidth:1,borderColor:c.line,borderRadius:8,paddingVertical:13,paddingHorizontal:17,minHeight:44,flexDirection:'row',alignItems:'center',gap:8}}>
+        <Ionicons name="bookmark-outline" size={17} color={c.green}/><Text style={{color:c.dark,fontWeight:'700',fontSize:12}}>My saved places{mobile?'':' · '+s.saved.length}</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Open my trips" onPress={()=>router.push('/mine')} style={{backgroundColor:c.green,borderRadius:8,paddingVertical:13,paddingHorizontal:17,minHeight:44,flexDirection:'row',alignItems:'center',gap:8}}>
+        <Ionicons name="airplane-outline" size={17} color="white"/><Text style={{color:'white',fontWeight:'700',fontSize:12}}>Plan a trip</Text>
+      </Pressable>
+    </View>
+  </View>
+  <View style={{gap:15}}>
+    <View style={{gap:5}}><Text style={styles.eyebrow}>FOLLOW YOUR CURIOSITY</Text><Text style={{fontSize:mobile?27:34,fontWeight:'600',color:c.dark,letterSpacing:-1.1}}>What kind of escape feels like you?</Text></View>
+    <View style={{flexDirection:mobile?'column':'row',flexWrap:'wrap',gap:11}}>
+      {moods.map(m=><Pressable key={m.title} accessibilityRole="button" accessibilityLabel={'Explore '+m.category} onPress={()=>chooseMood(m.category)} style={{flex:mobile?undefined:1,minWidth:0,flexDirection:'row',alignItems:'center',gap:13,paddingVertical:mobile?15:20,paddingHorizontal:mobile?15:16,backgroundColor:cat===m.category?c.sky:c.white,borderWidth:1,borderColor:cat===m.category?'#A9C7CE':c.line,borderRadius:10}}>
+        <View style={{width:42,height:42,borderRadius:21,backgroundColor:c.sand,alignItems:'center',justifyContent:'center'}}><Ionicons name={m.icon} size={21} color={c.deep}/></View>
+        <View style={{flex:1,minWidth:0,gap:3}}><Text style={{fontSize:14,fontWeight:'700',color:c.dark}}>{m.title}</Text><Text style={{fontSize:11,color:c.muted}}>{m.subtitle}</Text></View>
+        <Ionicons name="arrow-forward-outline" size={17} color={c.coral}/>
+      </Pressable>)}
+    </View>
+    {cat!=='All'?<Text style={{fontSize:12,color:c.muted}}>Showing {cat.toLowerCase()} below · <Text onPress={()=>C('All')} style={{color:c.green,fontWeight:'700',textDecorationLine:'underline'}}>Clear mood</Text></Text>:null}
   </View>
   <View style={{flexDirection:'row',gap:mobile?12:20,flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',paddingVertical:mobile?2:12,borderBottomWidth:1,borderBottomColor:c.line}}>
     {[
