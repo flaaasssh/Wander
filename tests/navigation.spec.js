@@ -66,3 +66,15 @@ test('the map discovery rail selects a place and opens its detail',async({page})
  await page.getByRole('button',{name:'Explore this place ↗'}).click();
  await expect(page.getByText('The kind of coastline you remember.')).toBeVisible();
 });
+
+test('globe portal reveals navigation and keeps mobile viewport usable',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await expect(page.getByRole('button',{name:'Explore the interactive map'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'My trips',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Save a find',exact:true})).toBeVisible();
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
+ expect(overflow).toBeLessThanOrEqual(1);
+ await page.getByRole('button',{name:'My trips',exact:true}).click();
+ await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
+});
