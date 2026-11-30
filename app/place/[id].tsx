@@ -29,7 +29,7 @@ export default function PlaceDetail(){
  const s=useWander();
  const p=s.places.find(x=>x.id===id);
  const [showAll,ShowAll]=useState(false);
- if(!p)return <Screen><BrandHeader/><Text style={styles.title}>Place not found</Text><Button label="Back to Discover" onPress={()=>router.push('/')}/></Screen>;
+ if(!p)return <Screen><BrandHeader/><Text style={styles.title}>Place not found</Text><Button label="Back to Discover" onPress={()=>router.push('/discover')}/></Screen>;
  const r=s.recs.filter(x=>x.placeId===p.id);
  const near=s.places.filter(x=>x.id!==p.id&&x.destination===p.destination);
  const story=notes[p.id]||{eyebrow:'THE WANDER EDIT',line:'Go beyond the familiar.',details:p.description};
@@ -40,7 +40,7 @@ export default function PlaceDetail(){
  return <Screen>
   <BrandHeader eyebrow="A PLACE WORTH FINDING"/>
   <View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:10}}>
-   <Button label="← Back to Discover" active={false} onPress={()=>router.push('/')}/>
+   <Button label="← Back to Discover" active={false} onPress={()=>router.push('/discover')}/>
    <Pressable accessibilityRole="button" accessibilityLabel="Explore this destination on the map" onPress={goMap} style={{padding:10}}><Text style={{color:c.green,fontWeight:'800'}}>Thailand / {p.destination} / {p.category}  ↗</Text></Pressable>
   </View>
   <View style={{borderRadius:28,overflow:'hidden',backgroundColor:c.deep}}>

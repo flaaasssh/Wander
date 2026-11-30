@@ -6,7 +6,7 @@ const branches = [
  {title:'Explore map', description:'Find places worth the journey', route:'/map', side:'right', level:'upper'},
  {title:'Creators', description:'Discover places through people', route:'/creators', side:'left', level:'upper'},
  {title:'Save discoveries', description:'Keep what inspires you', route:'/inbox', side:'right', level:'lower'},
- {title:'My trips', description:'Make the world your own', route:'/mine?tab=Trips', side:'left', level:'lower'},
+ {title:'My trips', description:'Make the world your own', route:'/trips', side:'left', level:'lower'},
 ] as const;
 
 export default function WorldPortal(){
@@ -132,8 +132,8 @@ export default function WorldPortal(){
     <div className="gx-intro">
      <h1>There is more out there.</h1>
      <div className="gx-control">
-      <button type="button" onClick={()=>scrollToProgress.current(active===3?1.04:(active+2)/5+.07)}>
-       {active<0?'Scroll to explore ↓':active===3?'Continue to Discover ↓':'Next branch ↓'}
+      <button type="button" onClick={()=>active===3?router.push('/discover'):scrollToProgress.current((active+2)/5+.07)}>
+       {active<0?'Scroll to explore ↓':active===3?'Continue to Discover ↗':'Next branch ↓'}
       </button>
       <button type="button" aria-pressed={expanded} onClick={()=>setExpanded(value=>!value)}>
        {expanded?'Reassemble the world':'Explore the world within'}

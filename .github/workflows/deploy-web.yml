@@ -26,6 +26,10 @@ jobs:
           GITHUB_PAGES: 'true'
       - name: Configure GitHub Pages SPA fallback
         run: |
+          for route in discover map creators contribute mine inbox trips; do
+            mkdir -p "dist/$route"
+            cp dist/index.html "dist/$route/index.html"
+          done
           cp dist/index.html dist/404.html
           touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
