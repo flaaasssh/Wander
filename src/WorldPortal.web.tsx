@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {router} from 'expo-router';
+import ExplodedEarth from './ExplodedEarth';
 
 // The opening is an intentionally light, CSS-layered *prototype* of an
 // exploded globe. It does not pretend to be a physically accurate 3D model.
@@ -35,7 +36,7 @@ export default function WorldPortal(){
  .gx-topnav{display:flex;gap:clamp(8px,2vw,30px);align-items:center;}
  .gx-topnav button{background:none;color:#B8C4C5;border:0;cursor:pointer;padding:9px 0;font-size:10px;letter-spacing:.14em;text-transform:uppercase;}
  .gx-topnav button:hover,.gx-topnav button:focus-visible{color:#F0C6A8;outline-offset:5px;}
- .gx-stage{height:530px;position:relative;z-index:2;display:flex;justify-content:center;align-items:center;perspective:1100px;}
+ .gx-stage{height:550px;position:relative;z-index:2;display:flex;justify-content:center;align-items:center;perspective:1100px;}
  .gx-stage:before{content:'';position:absolute;width:min(93%,690px);height:75%;border-radius:50%;background:radial-gradient(ellipse,#23495F27 0%,transparent 66%);filter:blur(30px);pointer-events:none;}
  .gx-earth{--diameter:330px;position:relative;width:var(--diameter);height:var(--diameter);filter:drop-shadow(0 24px 30px #000B);}
  .gx-body{position:absolute;inset:0;border-radius:50%;overflow:visible;}
@@ -100,7 +101,7 @@ export default function WorldPortal(){
  <section className={expanded?'gx is-open':'gx'} aria-label="WANDER animated globe introduction">
   <header className="gx-top">
     <div className="gx-brand">WANDER<span>.</span></div>
-    <div className="gx-topnote">A world of places, waiting to be discovered</div>
+    <div className="gx-topnote">A world revealed, layer by layer</div>
     <nav className="gx-topnav" aria-label="Intro quick navigation">
       <button type="button" aria-label="Explore the interactive map" onClick={()=>router.push('/map')}>Explore</button>
       <button type="button" onClick={()=>router.push('/creators')}>Creators</button>
@@ -111,20 +112,14 @@ export default function WorldPortal(){
    <div className="gx-axis"/>
    <div className="gx-orbit"/><div className="gx-orbit"/>
    <div className="gx-cross gx-cross--a"/><div className="gx-cross gx-cross--b"/>
-   <div className="gx-earth" key={sequence}>
-     <div className="gx-body">
-       {layers.filter(l=>l.name==='north'||l.name==='mid'||l.name==='south').map(l=><div className={'gx-part gx-part--'+l.name} key={l.name} aria-hidden="true"><div className="gx-layer"><div className="gx-texture"/><div className="gx-light"/></div></div>)}
-       <div className="gx-core" aria-hidden="true"/>
-       <div className="gx-atmosphere" aria-hidden="true"/>
-     </div>
-   </div>
+   <div className="gx-real-earth" key={sequence} style={{width:'100%',height:'100%',position:'absolute',inset:0}}><ExplodedEarth expanded={expanded}/></div>
    <div className="gx-annotation gx-annotation--a">ATMOSPHERIC SHELL</div>
    <div className="gx-annotation gx-annotation--b">CONTINENTAL SURFACE</div>
    <div className="gx-annotation gx-annotation--c">PLANETARY CORE</div>
    <div className="gx-caption">EARTH / 001 — NASA BLUE MARBLE</div>
   </div>
   <div className="gx-intro">
-   <p>THE ART OF GOING SOMEWHERE</p>
+   <p>ENGINEERED TO INSPIRE EXPLORATION</p>
    <h1>There is more out there.</h1>
    <small>See it. Save it. Go there — together.</small>
   </div>
