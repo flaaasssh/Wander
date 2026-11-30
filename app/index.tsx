@@ -53,7 +53,7 @@ export default function Discover(){
       <Pressable accessibilityRole="button" accessibilityLabel="View my saved places" onPress={()=>router.push('/mine')} style={{backgroundColor:c.white,borderWidth:1,borderColor:c.line,borderRadius:8,paddingVertical:13,paddingHorizontal:17,minHeight:44,flexDirection:'row',alignItems:'center',gap:8}}>
         <Ionicons name="bookmark-outline" size={17} color={c.green}/><Text style={{color:c.dark,fontWeight:'700',fontSize:12}}>My saved places{mobile?'':' · '+s.saved.length}</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Open my trips" onPress={()=>router.push('/mine')} style={{backgroundColor:c.green,borderRadius:8,paddingVertical:13,paddingHorizontal:17,minHeight:44,flexDirection:'row',alignItems:'center',gap:8}}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Open my trips" onPress={()=>router.push({pathname:'/mine',params:{tab:'Trips'}})} style={{backgroundColor:c.green,borderRadius:8,paddingVertical:13,paddingHorizontal:17,minHeight:44,flexDirection:'row',alignItems:'center',gap:8}}>
         <Ionicons name="airplane-outline" size={17} color="white"/><Text style={{color:'white',fontWeight:'700',fontSize:12}}>Plan a trip</Text>
       </Pressable>
     </View>
