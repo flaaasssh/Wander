@@ -11,7 +11,7 @@ test.describe('iPhone-width layout', () => {
   }
 
   const screens = [
-    ['/', 'Go somewhere. Find your next escape.'],
+    ['/', 'There is more out there.'],
     ['/map', 'The world, recommended.'],
     ['/creators', 'Good places. Great people.'],
     ['/contribute', 'Every place has a story.'],
@@ -31,9 +31,12 @@ test.describe('iPhone-width layout', () => {
 
   test('Discover cards and hero actions fit side to side', async ({page}) => {
     await page.goto('/');
-    for (const name of ['Explore the interactive map', 'Save a travel discovery', 'Explore Phuket', 'Open Silver Beach', 'Explore story The art of doing less']) {
+    for (const name of ['Explore the interactive map', 'Explore Koh Samui', 'Explore Phuket', 'Open Silver Beach', 'Explore story The art of doing less']) {
       await expectToFit(page.getByRole('button', {name, exact: true}));
     }
+    const first = await page.getByRole('button', {name: 'Explore story The art of doing less'}).boundingBox();
+    const second = await page.getByRole('button', {name: 'Explore story Into the green'}).boundingBox();
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
   });
 
   test('map selection and place details fit at 375px', async ({page}) => {
