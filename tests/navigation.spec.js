@@ -90,3 +90,14 @@ test('exploded Earth interaction can disassemble, reassemble, and replay',async(
  await page.getByRole('button',{name:'Replay Earth opening animation'}).click();
  await expect(trigger).toBeVisible();
 });
+
+test('three-dimensional globe canvas mounts and exploded Earth control remains usable',async({page})=>{
+ await page.goto('/');
+ const canvas=page.locator('.gx-real-earth canvas');
+ await expect(canvas).toBeVisible({timeout:20000});
+ const size=await canvas.boundingBox();
+ expect(size?.width).toBeGreaterThan(150);
+ expect(size?.height).toBeGreaterThan(200);
+ await page.getByRole('button',{name:'EXPLORE THE WORLD WITHIN'}).click();
+ await expect(page.getByRole('button',{name:'REASSEMBLE THE WORLD'})).toHaveAttribute('aria-pressed','true');
+});

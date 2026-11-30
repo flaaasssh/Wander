@@ -29,13 +29,15 @@
     "expo-dev-client": "~6.0.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo-share-intent": "^5.0.0",
-    "maplibre-gl": "^5.6.2"
+    "maplibre-gl": "^5.6.2",
+    "three": "^0.181.0"
   },
   "devDependencies": {
     "@types/react": "~19.1.0",
     "typescript": "~5.9.2",
     "@playwright/test": "^1.56.1",
-    "serve": "^14.2.4"
+    "serve": "^14.2.4",
+    "@types/three": "^0.181.0"
   },
   "engines": {
     "node": ">=20.19.4"
