@@ -76,5 +76,5 @@ test('globe portal reveals navigation and keeps mobile viewport usable',async({p
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
  expect(overflow).toBeLessThanOrEqual(1);
  await page.getByRole('button',{name:'My trips',exact:true}).click();
- await expect(page.getByText('My Trips')).toBeVisible();
+ await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
 });
