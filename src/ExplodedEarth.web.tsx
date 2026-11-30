@@ -1,14 +1,14 @@
 import React,{useEffect,useRef,useState} from 'react';
 import type * as Three from 'three';
 
-/**
- * Real WebGL globe. Each surface is a curved spherical mesh with a physical
- * surface normal, not a CSS-clipped flat image. The scripted intro breaks the
- * globe into three curved latitudinal sections before reassembling.
- *
- * Source: Three.js Earth example texture (NASA Blue Marble provenance).
- * Uses an animated procedural fallback if the texture cannot be loaded.
- */
+// Curved WebGL surfaces share the NASA Blue Marble texture from Three.js.
+function getScrollContainer(element: HTMLElement): HTMLElement | null {
+ for (let parent=element.parentElement;parent;parent=parent.parentElement){
+  if (/^(auto|scroll|overlay)$/.test(window.getComputedStyle(parent).overflowY))return parent;
+ }
+ return null;
+}
+
 export default function ExplodedEarth({expanded=false}:{expanded?:boolean}){
  const host=useRef<HTMLDivElement>(null);
  const manual=useRef(expanded);
@@ -42,13 +42,14 @@ export default function ExplodedEarth({expanded=false}:{expanded?:boolean}){
     const sun=new T.DirectionalLight(0xffe6c4,3.4);sun.position.set(-3,3,5);scene.add(sun);
     const rim=new T.DirectionalLight(0x4eb4ee,1.7);rim.position.set(3,-2,-4);scene.add(rim);
 
+    let needsRender=true;
     const earthMaterial=new T.MeshStandardMaterial({
      color:0xb9d5dc,roughness:.89,metalness:0,
      emissive:0x0b2341,emissiveIntensity:.16,side:T.DoubleSide
     });
     const texture=new T.TextureLoader().load(
      'https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg',
-     t=>{if(disposed)return;t.colorSpace=T.SRGBColorSpace;earthMaterial.color.setHex(0xffffff);earthMaterial.map=t;earthMaterial.needsUpdate=true;},
+     t=>{if(disposed)return;t.colorSpace=T.SRGBColorSpace;earthMaterial.color.setHex(0xffffff);earthMaterial.map=t;earthMaterial.needsUpdate=true;needsRender=true;},
      undefined,()=>{ /* Continents remain procedurally shaded when offline */ }
     );
     const bandStarts=[0,Math.PI*.325,Math.PI*.675];
@@ -99,47 +100,49 @@ export default function ExplodedEarth({expanded=false}:{expanded?:boolean}){
      color:0xb9d3e0,size:.014,transparent:true,opacity:.48,sizeAttenuation:true
     }));
     scene.add(stars);
-    const clock=new T.Clock();
-    const motion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scrollContainer=getScrollContainer(target);
+    const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
     const targets=[
      new T.Vector3(-.20,.75,.34),
      new T.Vector3(.49,.02,.30),
      new T.Vector3(-.20,-.79,-.2)
     ];
-    const smooth=(a:number,b:number,p:number)=>a+(b-a)*p;
-    const ease=(x:number)=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v)};
+    let split=0,stageHeight=1;
+    camera.lookAt(0,0,0);
     const animate=()=>{
      if(disposed)return;
-     const elapsed=clock.getElapsedTime();
-     const t=elapsed%10.8;
-     const choreography=t<2.4?0:t<4.3?ease((t-2.4)/1.9):t<6.9?1:t<9.1?1-ease((t-6.9)/2.2):0;
-     const split=motion()?Number(manual.current):manual.current?1:choreography;
-     // Object rotation continues while its curved mechanical pieces separate.
-     world.rotation.y=elapsed*.16+.4;
-     world.rotation.x=Math.sin(elapsed*.18)*.07;
-     segments.forEach((g,i)=>{
-      const v=targets[i];
-      g.position.set(smooth(g.position.x,v.x*split,.10),smooth(g.position.y,v.y*split,.10),smooth(g.position.z,v.z*split,.10));
-      g.rotation.z=smooth(g.rotation.z,(i-1)*.13*split,.10);
-      g.rotation.x=smooth(g.rotation.x,(1-i)*.13*split,.10);
-     });
-     core.scale.setScalar(smooth(core.scale.x,.05+split*.95,.1));
-     core.material.opacity=1;
-     shell.scale.setScalar(smooth(shell.scale.x,1+split*.18,.08));
-     (shell.material as Three.MeshBasicMaterial).opacity=.075+split*.10;
-     rings.forEach((ring,i)=>{ring.rotation.z+=.001*(i?1:-1);ring.scale.setScalar(1+split*.12)});
-     const intro=ease(elapsed/1.8);
-     world.scale.setScalar(.52+.48*intro);
-     camera.position.x=Math.sin(elapsed*.11)*.16;
-     camera.lookAt(0,0,0);
-     renderer!.render(scene,camera);
      raf=requestAnimationFrame(animate);
+     const scrollTop=scrollContainer?.scrollTop??window.scrollY;
+     const progress=Math.min(1,Math.max(0,scrollTop/stageHeight));
+     const angle=.4+(reducedMotion.matches?0:progress*Math.PI*2);
+     const targetSplit=Number(manual.current);
+     const remaining=targetSplit-split;
+     const nextSplit=reducedMotion.matches||Math.abs(remaining)<.001
+      ?targetSplit
+      :split+remaining*.1;
+     if(!needsRender&&angle===world.rotation.y&&nextSplit===split)return;
+
+     split=nextSplit;
+     world.rotation.y=angle;
+     segments.forEach((group,i)=>{
+      group.position.copy(targets[i]).multiplyScalar(split);
+      group.rotation.z=(i-1)*.13*split;
+      group.rotation.x=(1-i)*.13*split;
+     });
+     core.scale.setScalar(.05+split*.95);
+     shell.scale.setScalar(1+split*.18);
+     shell.material.opacity=.075+split*.10;
+     rings.forEach(ring=>ring.scale.setScalar(1+split*.12));
+     renderer!.render(scene,camera);
+     needsRender=false;
     };
     const resize=()=>{
      if(disposed||!renderer)return;
      const w=Math.max(1,target.clientWidth),h=Math.max(1,target.clientHeight);
+     stageHeight=h;
      camera.aspect=w/h;camera.updateProjectionMatrix();
      renderer.setSize(w,h,false);
+     needsRender=true;
     };
     observer=new ResizeObserver(resize);observer.observe(target);resize();
     animate();

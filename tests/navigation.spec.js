@@ -67,7 +67,7 @@ test('the map discovery rail selects a place and opens its detail',async({page})
  await expect(page.getByText('The kind of coastline you remember.')).toBeVisible();
 });
 
-test('globe portal reveals navigation and keeps mobile viewport usable',async({page})=>{
+test('globe portal exposes navigation and keeps mobile viewport usable',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('/');
  await expect(page.getByRole('button',{name:'Explore the interactive map'})).toBeVisible();
@@ -79,7 +79,7 @@ test('globe portal reveals navigation and keeps mobile viewport usable',async({p
  await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
 });
 
-test('exploded Earth interaction can disassemble, reassemble, and replay',async({page})=>{
+test('exploded Earth interaction can disassemble and reassemble',async({page})=>{
  await page.goto('/');
  const trigger=page.getByRole('button',{name:'EXPLORE THE WORLD WITHIN'});
  await expect(trigger).toBeVisible();
@@ -87,8 +87,6 @@ test('exploded Earth interaction can disassemble, reassemble, and replay',async(
  await expect(page.getByRole('button',{name:'REASSEMBLE THE WORLD'})).toHaveAttribute('aria-pressed','true');
  await page.getByRole('button',{name:'REASSEMBLE THE WORLD'}).click();
  await expect(trigger).toHaveAttribute('aria-pressed','false');
- await page.getByRole('button',{name:'Replay Earth opening animation'}).click();
- await expect(trigger).toBeVisible();
 });
 
 test('three-dimensional globe canvas mounts and exploded Earth control remains usable',async({page})=>{
