@@ -102,7 +102,7 @@ export default function WorldPortal(){
     <div className="gx-brand">WANDER<span>.</span></div>
     <div className="gx-topnote">A world of places, waiting to be discovered</div>
     <nav className="gx-topnav" aria-label="Intro quick navigation">
-      <button type="button" onClick={()=>router.push('/map')}>Explore</button>
+      <button type="button" aria-label="Explore the interactive map" onClick={()=>router.push('/map')}>Explore</button>
       <button type="button" onClick={()=>router.push('/creators')}>Creators</button>
       <button type="button" onClick={()=>router.push('/mine')}>My Wander</button>
     </nav>
