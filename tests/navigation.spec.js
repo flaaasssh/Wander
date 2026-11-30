@@ -67,25 +67,42 @@ test('the map discovery rail selects a place and opens its detail',async({page})
  await expect(page.getByText('The kind of coastline you remember.')).toBeVisible();
 });
 
-test('globe portal exposes navigation and keeps mobile viewport usable',async({page})=>{
+test('scrolling reveals connected globe branches in order on mobile',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('/');
- await expect(page.getByRole('button',{name:'Explore the interactive map'})).toBeVisible();
- await expect(page.getByRole('button',{name:'My trips',exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:'Save discoveries',exact:true})).toBeVisible();
+ const portal=page.getByRole('region',{name:'WANDER globe introduction'});
+ await expect(portal.getByRole('button',{name:'Explore the interactive map'})).toBeVisible();
+ await expect(portal.locator('.gx-branch')).toHaveCount(0);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await portal.getByRole('button',{name:'Scroll to explore ↓'}).click();
+ await expect(portal.locator('.gx-branch')).toHaveAccessibleName('Explore map');
+ const scrollTo=progress=>portal.evaluate((track,progress)=>{
+  let root=track.parentElement;
+  while(root && !/^(auto|scroll|overlay)$/.test(getComputedStyle(root).overflowY))root=root.parentElement;
+  const panel=track.querySelector('.gx-panel');
+  const passed=(root?.getBoundingClientRect().top??0)-track.getBoundingClientRect().top;
+  (root??window).scrollBy(0,(track.offsetHeight-panel.offsetHeight)*progress-passed);
+ },progress);
+ for(const [progress,name] of [[.27,'Explore map'],[.47,'Creators'],[.67,'Save discoveries'],[.87,'My trips']]){
+  await scrollTo(progress);
+  await expect(portal.locator('.gx-branch')).toHaveCount(1);
+  await expect(portal.locator('.gx-branch')).toHaveAccessibleName(name);
+  await expect(portal.locator('.gx-branch')).toBeInViewport();
+  await expect(portal.locator('.gx-lines-mobile path')).toBeVisible();
+ }
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
  expect(overflow).toBeLessThanOrEqual(1);
- await page.getByRole('button',{name:'My trips',exact:true}).click();
+ await portal.getByRole('button',{name:'My trips',exact:true}).click();
  await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
 });
 
 test('exploded Earth interaction can disassemble and reassemble',async({page})=>{
  await page.goto('/');
- const trigger=page.getByRole('button',{name:'EXPLORE THE WORLD WITHIN'});
+ const trigger=page.getByRole('button',{name:'Explore the world within'});
  await expect(trigger).toBeVisible();
  await trigger.click();
- await expect(page.getByRole('button',{name:'REASSEMBLE THE WORLD'})).toHaveAttribute('aria-pressed','true');
- await page.getByRole('button',{name:'REASSEMBLE THE WORLD'}).click();
+ await expect(page.getByRole('button',{name:'Reassemble the world'})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Reassemble the world'}).click();
  await expect(trigger).toHaveAttribute('aria-pressed','false');
 });
 
@@ -96,6 +113,6 @@ test('three-dimensional globe canvas mounts and exploded Earth control remains u
  const size=await canvas.boundingBox();
  expect(size?.width).toBeGreaterThan(150);
  expect(size?.height).toBeGreaterThan(200);
- await page.getByRole('button',{name:'EXPLORE THE WORLD WITHIN'}).click();
- await expect(page.getByRole('button',{name:'REASSEMBLE THE WORLD'})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Explore the world within'}).click();
+ await expect(page.getByRole('button',{name:'Reassemble the world'})).toHaveAttribute('aria-pressed','true');
 });

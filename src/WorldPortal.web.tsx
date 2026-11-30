@@ -1,90 +1,146 @@
-import React,{useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {router} from 'expo-router';
 import ExplodedEarth from './ExplodedEarth';
 
-const sections=[
- {no:'01',title:'Explore map',description:'Find places worth the journey',route:'/map'},
- {no:'02',title:'Creators',description:'Discover places through people',route:'/creators'},
- {no:'03',title:'Save discoveries',description:'Keep what inspires you',route:'/inbox'},
- {no:'04',title:'My trips',description:'Make the world your own',route:'/mine?tab=Trips'}
+const branches = [
+ {title:'Explore map', description:'Find places worth the journey', route:'/map', side:'right', level:'upper'},
+ {title:'Creators', description:'Discover places through people', route:'/creators', side:'left', level:'upper'},
+ {title:'Save discoveries', description:'Keep what inspires you', route:'/inbox', side:'right', level:'lower'},
+ {title:'My trips', description:'Make the world your own', route:'/mine?tab=Trips', side:'left', level:'lower'},
 ] as const;
+
 export default function WorldPortal(){
- const [expanded,setExpanded]=useState(false);
+ const section = useRef<HTMLElement>(null);
+ const panel = useRef<HTMLDivElement>(null);
+ const rotation = useRef(0);
+ const scrollToProgress = useRef<(progress:number)=>void>(()=>{});
+ const [active, setActive] = useState(-1);
+ const [expanded, setExpanded] = useState(false);
+
+ useEffect(()=>{
+  const track = section.current;
+  const sticky = panel.current;
+  if(!track || !sticky) return;
+  let root = track.parentElement;
+  while(root && !/^(auto|scroll|overlay)$/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
+  const scroller = root ?? window;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const measure = () => ({
+   passed: (root?.getBoundingClientRect().top ?? 0) - track.getBoundingClientRect().top,
+   distance: Math.max(1, track.offsetHeight - sticky.offsetHeight),
+  });
+  const update = () => {
+   const {passed, distance} = measure();
+   rotation.current = Math.max(0, Math.min(1, passed/distance));
+   setActive(Math.min(branches.length-1, Math.floor(rotation.current*5)-1));
+  };
+  scrollToProgress.current = progress => {
+   const {passed, distance} = measure();
+   scroller.scrollBy({top:distance*progress-passed, behavior:motion.matches?'instant':'smooth'});
+  };
+  const resize = () => {
+   track.style.setProperty('--gx-viewport', `${root?.clientHeight ?? window.innerHeight}px`);
+   update();
+  };
+  const observer = new ResizeObserver(resize);
+  if(root) observer.observe(root);
+  scroller.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', resize);
+  resize();
+  return () => {
+   scroller.removeEventListener('scroll', update);
+   window.removeEventListener('resize', resize);
+   observer.disconnect();
+  };
+ },[]);
+
+ const branch = branches[active];
  return <>
- <style>{`
- .gx{color:#F3F3ED;background:#0A0D10;position:relative;isolation:isolate;border-radius:3px;overflow:hidden;min-height:770px;font-family:Arial,Helvetica,sans-serif;}
- .gx:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 47%,#142634 0%,#0A0D10 57%,#06080A 100%);}
- .gx-top{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:24px clamp(20px,4vw,55px) 4px;letter-spacing:.12em;}
- .gx-brand{font-size:19px;letter-spacing:.23em;font-weight:750;color:#F4F3ED;white-space:nowrap;}
- .gx-brand span{color:#DBB99D;}
- .gx-topnav{display:flex;gap:clamp(8px,2vw,30px);align-items:center;}
- .gx-topnav button{background:none;color:#B8C4C5;border:0;cursor:pointer;padding:9px 0;font-size:10px;letter-spacing:.14em;text-transform:uppercase;}
- .gx-topnav button:hover,.gx-topnav button:focus-visible{color:#F0C6A8;outline-offset:5px;}
- .gx-stage{height:550px;position:relative;z-index:2;display:flex;justify-content:center;align-items:center;perspective:1100px;}
- .gx-stage:before{content:'';position:absolute;width:min(93%,690px);height:75%;border-radius:50%;background:radial-gradient(ellipse,#23495F27 0%,transparent 66%);filter:blur(30px);pointer-events:none;}
- .gx-orbit{position:absolute;inset:-22%;border:1px solid #B9D4E231;border-radius:50%;transform:rotate(-30deg) scaleY(.45);pointer-events:none;}
- .gx-orbit:nth-child(2){inset:-10%;border-color:#AAC9D41E;transform:rotate(29deg) scaleX(.53);}
- .gx-axis{position:absolute;left:50%;top:-20%;bottom:-20%;border-left:1px dashed #BCD4DB33;transform:rotate(-23deg);pointer-events:none;}
- .gx-cross{position:absolute;width:5px;height:5px;background:#EBC3A6;border-radius:50%;box-shadow:0 0 13px #FFE2C0;}
- .gx-cross--a{top:15%;right:5%;}.gx-cross--b{bottom:11%;left:2%;}
- .gx-annotation{position:absolute;z-index:2;display:flex;gap:11px;align-items:center;font-size:9px;letter-spacing:.18em;color:#C1D3D5;white-space:nowrap;opacity:0;transition:opacity .25s;}
- .gx-annotation:before{content:'';width:43px;height:1px;background:#E6BAA16B;}
- .gx-annotation--a{top:19%;left:calc(50% + 162px);}
- .gx-annotation--b{top:52%;right:calc(50% + 180px);flex-direction:row-reverse;}
- .gx-annotation--c{bottom:19%;left:calc(50% + 139px);}
- .gx-caption{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.2em;color:#7D969F;text-transform:uppercase;white-space:nowrap;}
- .gx-control{position:relative;z-index:3;text-align:center;display:flex;flex-wrap:wrap;gap:11px;align-items:center;justify-content:center;padding:0 15px 25px;}
- .gx-trigger{font-size:10px;letter-spacing:.18em;color:#09121A;background:#E7D9C8;border:1px solid #F5E3D6;padding:15px 27px;min-width:190px;min-height:46px;cursor:pointer;transition:background .25s;}
- .gx-trigger:hover{background:#fff;}
- .gx-intro{position:relative;text-align:center;padding:4px 24px 24px;z-index:3;}
- .gx-intro p{font-size:10px;letter-spacing:.25em;color:#CFB59E;margin:0 0 8px;}
- .gx-intro h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(37px,5.4vw,73px);line-height:1.08;letter-spacing:-.05em;margin:0 0 10px;}
- .gx-intro small{font-size:13px;color:#AFBEC0;line-height:1.5;}
- .gx-sections{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#FFFFFF21;border-top:1px solid #FFFFFF24;}
- .gx-section{border:0;text-align:left;cursor:pointer;background:#0D1217;color:white;min-height:116px;padding:22px clamp(12px,2vw,28px);display:flex;flex-direction:column;justify-content:space-between;gap:14px;transition:background .2s;}
- .gx-section:hover,.gx-section:focus-visible{background:#1C3441;outline:1px solid #EAC6AB;}
- .gx-sectionTop{display:flex;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:.19em;color:#E2BFA6;}
- .gx-sectionTitle{font-family:Georgia,serif;font-size:clamp(18px,2.2vw,27px);font-weight:400;}
- .gx-sectionSub{font-size:11px;color:#8FA4AC;}
- .gx.is-open .gx-annotation{opacity:1}
- @media(max-width:860px){.gx{min-height:0}.gx-top{padding:20px 19px 0}.gx-topnav{gap:14px}.gx-topnav button{font-size:9px}.gx-stage{height:420px}.gx-annotation--a,.gx-annotation--b,.gx-annotation--c{display:none}.gx-sections{grid-template-columns:repeat(2,minmax(0,1fr))}.gx-section{min-height:106px}.gx-intro{padding-bottom:22px}}
- @media(max-width:420px){.gx-brand{font-size:16px}.gx-topnav{gap:7px}.gx-topnav button{font-size:8px;letter-spacing:0}.gx-stage{height:320px}.gx-control{padding-bottom:18px}.gx-intro h1{font-size:36px}.gx-section{padding:16px 14px}.gx-sectionTitle{font-size:19px}.gx-sectionSub{font-size:10px}}
- @media(prefers-reduced-motion:reduce){.gx-annotation,.gx-section,.gx-trigger{transition:none}}
- `}</style>
- <section className={expanded?'gx is-open':'gx'} aria-label="WANDER globe introduction">
-  <header className="gx-top">
-    <div className="gx-brand">WANDER<span>.</span></div>
-    <nav className="gx-topnav" aria-label="Intro quick navigation">
+  <style>{`
+   .gx{height:calc(var(--gx-viewport,100svh) * 2.4);position:relative;color:#f3f3ed;font-family:Arial,Helvetica,sans-serif}
+   .gx-panel{position:sticky;top:0;height:var(--gx-viewport,100svh);overflow:hidden;isolation:isolate;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 48%,#142634,#090d12 65%,#06080b)}
+   .gx-top{z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(14px,4vw,55px) 0}
+   .gx-brand{font-size:19px;letter-spacing:.2em;font-weight:750}
+   .gx-brand span,.gx-branch span{color:#e8bfa1}
+   .gx-topnav{display:flex;gap:clamp(8px,2vw,30px)}
+   .gx button{cursor:pointer}
+   .gx button:focus-visible{outline:2px solid #f4d1b5;outline-offset:4px}
+   .gx-topnav button,.gx-control button{padding:9px 0;border:0;background:none;color:#ced9dc;font-size:11px;letter-spacing:.08em}
+   .gx-stage{position:relative;container-type:size;flex:1;min-height:0;max-height:min(65svh,105vw);width:100%;margin:auto 0}
+   .gx-real-earth{position:absolute;inset:0}
+   .gx-lines{position:absolute;top:50%;left:50%;width:100cqh;height:100cqh;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
+   .gx-lines path{fill:none;stroke:#efbb98;stroke-width:1.4;vector-effect:non-scaling-stroke;animation:gx-draw .55s ease-out backwards}
+   .gx-lines circle{fill:#ffe1c8;filter:drop-shadow(0 0 4px #efbb98)}
+   .gx-lines-mobile{display:none}
+   .gx-branch{position:absolute;z-index:2;left:calc(50% + 39cqh);top:calc(50% - 24cqh);max-width:calc(50% - 39cqh - 6px);width:max-content;transform:translateY(-50%);text-align:left;border:0;background:none;color:#faf4ea;padding:8px;animation:gx-reveal .4s .12s ease-out both}
+   .gx-branch[data-side=left]{left:auto;right:calc(50% + 39cqh);text-align:right}
+   .gx-branch[data-level=lower]{top:calc(50% + 24cqh)}
+   .gx-branch strong{display:block;font:400 clamp(17px,2.3vw,34px)/1.05 Georgia,serif}
+   .gx-branch small{display:block;margin-top:6px;font-size:11px;line-height:1.35;color:#b8cbd3}
+   .gx-branch:hover strong,.gx-topnav button:hover,.gx-control button:hover{color:#f4c7a8}
+   .gx-intro{text-align:center;padding:0 12px 13px}
+   .gx-intro h1{font:400 clamp(28px,5vw,67px)/1.02 Georgia,serif;letter-spacing:-.045em;margin:0 0 5px}
+   .gx-control{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px}
+   .gx-control button{min-height:36px}
+   .gx-control button:first-child{color:#f4c7a8}
+   @keyframes gx-draw{from{stroke-dasharray:1 1;stroke-dashoffset:1}to{stroke-dasharray:1 1;stroke-dashoffset:0}}
+   @keyframes gx-reveal{from{opacity:0}to{opacity:1}}
+   @media(max-width:920px){
+    .gx-lines-desktop{display:none}
+    .gx-lines-mobile{display:block}
+    .gx-branch,.gx-branch[data-side=left]{left:50%;right:auto;top:calc(50% + 38cqh);transform:translateX(-50%);max-width:92%;text-align:center;padding:3px 8px}
+    .gx-branch[data-level=lower]{top:calc(50% + 38cqh)}
+    .gx-branch small{margin-top:3px}
+   }
+   @media(max-width:420px){.gx-topnav button{font-size:10px;letter-spacing:0}.gx-brand{font-size:15px}}
+   @media(prefers-reduced-motion:reduce){.gx-lines path,.gx-branch{animation:none}}
+  `}</style>
+  <section className="gx" ref={section} aria-label="WANDER globe introduction">
+   <div className="gx-panel" ref={panel}>
+    <header className="gx-top">
+     <div className="gx-brand">WANDER<span>.</span></div>
+     <nav className="gx-topnav" aria-label="Intro quick navigation">
       <button type="button" aria-label="Explore the interactive map" onClick={()=>router.push('/map')}>Explore</button>
       <button type="button" onClick={()=>router.push('/creators')}>Creators</button>
       <button type="button" onClick={()=>router.push('/mine')}>My Wander</button>
-    </nav>
-  </header>
-  <div className="gx-stage" aria-label="3D Earth globe">
-   <div className="gx-axis"/>
-   <div className="gx-orbit"/><div className="gx-orbit"/>
-   <div className="gx-cross gx-cross--a"/><div className="gx-cross gx-cross--b"/>
-   <div className="gx-real-earth" style={{width:'100%',height:'100%',position:'absolute',inset:0}}><ExplodedEarth expanded={expanded}/></div>
-   <div className="gx-annotation gx-annotation--a">ATMOSPHERIC SHELL</div>
-   <div className="gx-annotation gx-annotation--b">CONTINENTAL SURFACE</div>
-   <div className="gx-annotation gx-annotation--c">PLANETARY CORE</div>
-   <div className="gx-caption">EARTH / 001 — NASA BLUE MARBLE</div>
-  </div>
-  <div className="gx-intro">
-   <p>SCROLL TO ROTATE THE EARTH</p>
-   <h1>There is more out there.</h1>
-   <small>See it. Save it. Go there — together.</small>
-  </div>
-  <div className="gx-control">
-    <button className="gx-trigger" type="button" aria-pressed={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?'REASSEMBLE THE WORLD':'EXPLORE THE WORLD WITHIN'}</button>
-  </div>
-  <div className="gx-sections" aria-label="Open WANDER sections">
-    {sections.map(s=><button className="gx-section" key={s.no} type="button" onClick={()=>router.push(s.route as any)} aria-label={s.title}>
-       <span className="gx-sectionTop"><span>{s.no} / WANDER</span><span aria-hidden="true">↗</span></span>
-       <span className="gx-sectionTitle">{s.title}</span>
-       <span className="gx-sectionSub">{s.description}</span>
-    </button>)}
-  </div>
- </section>
+     </nav>
+    </header>
+
+    <div className="gx-stage" aria-label="3D Earth globe">
+     <div className="gx-real-earth"><ExplodedEarth expanded={expanded} rotation={rotation}/></div>
+     {branch && (()=>{
+      const x = branch.side === 'right' ? 1 : -1;
+      const y = branch.level === 'lower' ? 1 : -1;
+      return <React.Fragment key={branch.route}>
+       <svg className="gx-lines gx-lines-desktop" viewBox="-50 -50 100 100" aria-hidden="true">
+        <path d={`M ${x*22} ${y*12} L ${x*32} ${y*24} H ${x*39}`} pathLength="1"/>
+        <circle cx={x*22} cy={y*12} r=".55"/>
+       </svg>
+       <svg className="gx-lines gx-lines-mobile" viewBox="-50 -50 100 100" aria-hidden="true">
+        <path d={`M ${x*15} 20 L ${x*19} 31 H 0 V 38`} pathLength="1"/>
+        <circle cx={x*15} cy="20" r=".55"/>
+       </svg>
+       <button className="gx-branch" data-side={branch.side} data-level={branch.level}
+        type="button" aria-label={branch.title} onClick={()=>router.push(branch.route)}>
+        <strong>{branch.title} <span aria-hidden="true">↗</span></strong>
+        <small>{branch.description}</small>
+       </button>
+      </React.Fragment>;
+     })()}
+    </div>
+
+    <div className="gx-intro">
+     <h1>There is more out there.</h1>
+     <div className="gx-control">
+      <button type="button" onClick={()=>scrollToProgress.current(active===3?1.04:(active+2)/5+.07)}>
+       {active<0?'Scroll to explore ↓':active===3?'Continue to Discover ↓':'Next branch ↓'}
+      </button>
+      <button type="button" aria-pressed={expanded} onClick={()=>setExpanded(value=>!value)}>
+       {expanded?'Reassemble the world':'Explore the world within'}
+      </button>
+     </div>
+    </div>
+   </div>
+  </section>
  </>;
 }

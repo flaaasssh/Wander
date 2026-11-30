@@ -1,15 +1,15 @@
 import React,{useEffect,useRef,useState} from 'react';
 import type * as Three from 'three';
 
-// Curved WebGL surfaces share the NASA Blue Marble texture from Three.js.
-function getScrollContainer(element: HTMLElement): HTMLElement | null {
- for (let parent=element.parentElement;parent;parent=parent.parentElement){
-  if (/^(auto|scroll|overlay)$/.test(window.getComputedStyle(parent).overflowY))return parent;
- }
- return null;
-}
+// NASA Goddard Blue Marble Next Generation, July 2004.
+// https://svs.gsfc.nasa.gov/12564/
+// Relief and ocean reflectivity maps from the Three.js Earth example assets.
+const earthAssets=`${process.env.EXPO_BASE_URL??''}/earth`;
+const surfaceUrl=`${earthAssets}/blue-marble.jpg`;
+const normalUrl=`${earthAssets}/earth_normal_2048.jpg`;
+const roughnessUrl=`${earthAssets}/surface-roughness.jpg`;
 
-export default function ExplodedEarth({expanded=false}:{expanded?:boolean}){
+export default function ExplodedEarth({expanded=false,rotation}:{expanded?:boolean;rotation?:React.RefObject<number>}){
  const host=useRef<HTMLDivElement>(null);
  const manual=useRef(expanded);
  const [unsupported,setUnsupported]=useState(false);
@@ -27,36 +27,52 @@ export default function ExplodedEarth({expanded=false}:{expanded?:boolean}){
     const camera=new T.PerspectiveCamera(36,1,.1,100);
     camera.position.set(0,.08,5.25);
     renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
     renderer.setClearColor(0,0);
     renderer.outputColorSpace=T.SRGBColorSpace;
     renderer.toneMapping=T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.17;
+    renderer.toneMappingExposure=1.1;
     renderer.domElement.style.width='100%';
     renderer.domElement.style.height='100%';
     renderer.domElement.style.display='block';
     renderer.domElement.setAttribute('aria-hidden','true');
     target.appendChild(renderer.domElement);
     const world=new T.Group();scene.add(world);
-    const ambient=new T.AmbientLight(0xabcbd8,.85);scene.add(ambient);
-    const sun=new T.DirectionalLight(0xffe6c4,3.4);sun.position.set(-3,3,5);scene.add(sun);
+    const ambient=new T.AmbientLight(0xd8e7ff,.7);scene.add(ambient);
+    const sun=new T.DirectionalLight(0xfff2df,2.55);sun.position.set(-3,2,5);scene.add(sun);
     const rim=new T.DirectionalLight(0x4eb4ee,1.7);rim.position.set(3,-2,-4);scene.add(rim);
 
     let needsRender=true;
-    const earthMaterial=new T.MeshStandardMaterial({
-     color:0xb9d5dc,roughness:.89,metalness:0,
+    const earthMaterial=new T.MeshPhysicalMaterial({
+     color:0xb9d5dc,roughness:1,metalness:0,specularIntensity:.47,
      emissive:0x0b2341,emissiveIntensity:.16,side:T.DoubleSide
     });
-    const texture=new T.TextureLoader().load(
-     'https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg',
-     t=>{if(disposed)return;t.colorSpace=T.SRGBColorSpace;earthMaterial.color.setHex(0xffffff);earthMaterial.map=t;earthMaterial.needsUpdate=true;needsRender=true;},
-     undefined,()=>{ /* Continents remain procedurally shaded when offline */ }
-    );
+    const loader=new T.TextureLoader();
+    const loadMap=(url:string, key:'map'|'normalMap'|'roughnessMap')=>loader.load(url,texture=>{
+     if(disposed)return;
+     texture.anisotropy=Math.min(8,renderer!.capabilities.getMaxAnisotropy());
+     if(key==='map'){
+      texture.colorSpace=T.SRGBColorSpace;
+      earthMaterial.color.setHex(0xffffff);
+     }
+     earthMaterial[key]=texture;
+     earthMaterial.needsUpdate=true;
+     needsRender=true;
+    });
+    earthMaterial.normalScale.set(.36,.36);
+    const textures=[loadMap(surfaceUrl,'map'),loadMap(normalUrl,'normalMap'),loadMap(roughnessUrl,'roughnessMap')];
     const bandStarts=[0,Math.PI*.325,Math.PI*.675];
     const bandEnds=[Math.PI*.325,Math.PI*.675,Math.PI];
     const segments=bandStarts.map((theta,i)=>{
      const group=new T.Group();world.add(group);
-     const geometry=new T.SphereGeometry(1,128,48,0,Math.PI*2,theta,bandEnds[i]-theta);
+     const bandHeight=bandEnds[i]-theta;
+     const geometry=new T.SphereGeometry(1,160,56,0,Math.PI*2,theta,bandHeight);
+     // SphereGeometry gives each band a full-height UV range. Sample only its latitude span.
+     const uv=geometry.attributes.uv;
+     for(let vertex=0;vertex<uv.count;vertex++){
+      const latitude=theta+(1-uv.getY(vertex))*bandHeight;
+      uv.setY(vertex,1-latitude/Math.PI);
+     }
      const surface=new T.Mesh(geometry,earthMaterial);
      group.add(surface);
      // Subtle machined edges reveal the real curved wall while separated.
@@ -78,10 +94,33 @@ export default function ExplodedEarth({expanded=false}:{expanded?:boolean}){
      clearcoat:1,clearcoatRoughness:.1
     }));
     world.add(core);
-    const shell=new T.Mesh(new T.SphereGeometry(1.07,80,48),new T.MeshBasicMaterial({
-     color:0x77cdf2,transparent:true,opacity:.105,depthWrite:false,side:T.BackSide
+    const shell=new T.Mesh(new T.SphereGeometry(1.035,96,64),new T.ShaderMaterial({
+     uniforms:{strength:{value:.67}},
+     transparent:true,depthWrite:false,side:T.FrontSide,
+     vertexShader:`
+      varying vec3 eyeDirection;
+      varying vec3 surfaceNormal;
+      void main(){
+       vec4 positionInView=modelViewMatrix*vec4(position,1.0);
+       eyeDirection=-positionInView.xyz;
+       surfaceNormal=normalize(normalMatrix*normal);
+       gl_Position=projectionMatrix*positionInView;
+      }
+     `,
+     fragmentShader:`
+      uniform float strength;
+      varying vec3 eyeDirection;
+      varying vec3 surfaceNormal;
+      void main(){
+       vec3 normal=normalize(surfaceNormal);
+       float edge=pow(1.0-max(0.0,dot(normal,normalize(eyeDirection))),4.0);
+       float sunlight=0.32+0.68*max(0.0,dot(normal,normalize(vec3(-3.0,2.0,5.0))));
+       gl_FragColor=vec4(0.34,0.67,1.0,edge*sunlight*strength);
+      }
+     `
     }));
     world.add(shell);
+    world.rotation.z=.18;
     const rings=[1.34,1.48].map((radius,i)=>{
      const ring=new T.Mesh(new T.TorusGeometry(radius,.007,7,180),
       new T.MeshBasicMaterial({color:i?0xe7bb9f:0x8abccb,transparent:true,opacity:i?.46:.30}));
@@ -100,21 +139,19 @@ export default function ExplodedEarth({expanded=false}:{expanded?:boolean}){
      color:0xb9d3e0,size:.014,transparent:true,opacity:.48,sizeAttenuation:true
     }));
     scene.add(stars);
-    const scrollContainer=getScrollContainer(target);
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
     const targets=[
      new T.Vector3(-.20,.75,.34),
      new T.Vector3(.49,.02,.30),
      new T.Vector3(-.20,-.79,-.2)
     ];
-    let split=0,stageHeight=1;
+    let split=0;
     camera.lookAt(0,0,0);
     const animate=()=>{
      if(disposed)return;
      raf=requestAnimationFrame(animate);
-     const scrollTop=scrollContainer?.scrollTop??window.scrollY;
-     const progress=Math.min(1,Math.max(0,scrollTop/stageHeight));
-     const angle=.4+(reducedMotion.matches?0:progress*Math.PI*2);
+     const progress=rotation?.current??0;
+     const angle=-1.6+(reducedMotion.matches?0:progress*Math.PI*2);
      const targetSplit=Number(manual.current);
      const remaining=targetSplit-split;
      const nextSplit=reducedMotion.matches||Math.abs(remaining)<.001
@@ -125,13 +162,14 @@ export default function ExplodedEarth({expanded=false}:{expanded?:boolean}){
      split=nextSplit;
      world.rotation.y=angle;
      segments.forEach((group,i)=>{
+      group.children.slice(1).forEach(lip=>{lip.visible=split>.015});
       group.position.copy(targets[i]).multiplyScalar(split);
       group.rotation.z=(i-1)*.13*split;
       group.rotation.x=(1-i)*.13*split;
      });
      core.scale.setScalar(.05+split*.95);
-     shell.scale.setScalar(1+split*.18);
-     shell.material.opacity=.075+split*.10;
+     world.scale.setScalar(1-split*.18);
+     shell.material.uniforms.strength.value=.8*(1-split*.8);
      rings.forEach(ring=>ring.scale.setScalar(1+split*.12));
      renderer!.render(scene,camera);
      needsRender=false;
@@ -139,7 +177,6 @@ export default function ExplodedEarth({expanded=false}:{expanded?:boolean}){
     const resize=()=>{
      if(disposed||!renderer)return;
      const w=Math.max(1,target.clientWidth),h=Math.max(1,target.clientHeight);
-     stageHeight=h;
      camera.aspect=w/h;camera.updateProjectionMatrix();
      renderer.setSize(w,h,false);
      needsRender=true;
@@ -149,8 +186,7 @@ export default function ExplodedEarth({expanded=false}:{expanded?:boolean}){
     cleanup=()=>{
      cancelAnimationFrame(raf);
      observer?.disconnect();
-     texture.dispose();
-     earthMaterial.dispose();
+     textures.forEach(texture=>texture.dispose());
      scene.traverse(o=>{
       const m=o as Three.Mesh;
       if(m.geometry)m.geometry.dispose();
@@ -167,8 +203,8 @@ export default function ExplodedEarth({expanded=false}:{expanded?:boolean}){
    }
   })();
   return()=>{disposed=true;cancelAnimationFrame(raf);cleanup()};
- },[]);
+ },[rotation]);
  return <div ref={host} style={{position:'relative',width:'100%',height:'100%',overflow:'hidden'}}>
-  {unsupported?<div role="img" aria-label="Earth globe illustration" style={{position:'absolute',left:'50%',top:'50%',width:'62%',aspectRatio:'1',transform:'translate(-50%,-50%)',borderRadius:'50%',backgroundImage:'url(https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg)',backgroundSize:'cover',boxShadow:'inset -30px -12px 55px #07121cd9,0 0 45px #449fc155'}}/>:null}
+  {unsupported?<div role="img" aria-label="Earth globe illustration" style={{position:'absolute',left:'50%',top:'50%',height:'60%',aspectRatio:'1',transform:'translate(-50%,-50%)',borderRadius:'50%',backgroundImage:`url(${surfaceUrl})`,backgroundSize:'auto 115%',backgroundPosition:'center',boxShadow:'inset -30px -12px 55px #07121cd9,0 0 45px #449fc155'}}/>:null}
  </div>;
 }
