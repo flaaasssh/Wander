@@ -1,15 +1,16 @@
 import React,{useEffect,useRef} from 'react';
-import {router} from 'expo-router';
+import {router,useRootNavigationState} from 'expo-router';
 import {useShareIntentContext} from 'expo-share-intent';
 import {useWander} from './store';
 import {extractUrl} from './discovery';
 export default function ShareReceiver(){
  const s=useWander();
+ const navigationReady=Boolean(useRootNavigationState()?.key);
  const {hasShareIntent,shareIntent,resetShareIntent}=useShareIntentContext();
  const seen=useRef('');
  useEffect(()=>{
    if(!hasShareIntent){seen.current='';return;}
-   if(!s.ready||!shareIntent)return;
+   if(!s.ready||!navigationReady||!shareIntent)return;
    const url=shareIntent.webUrl||'';
    const text=shareIntent.text||'';
    const title=shareIntent.meta?.title||'';
@@ -22,6 +23,6 @@ export default function ShareReceiver(){
    s.importShare(raw,title);
    resetShareIntent();
    router.navigate('/inbox');
- },[s.ready,hasShareIntent,shareIntent,resetShareIntent,s.importShare]);
+ },[s.ready,navigationReady,hasShareIntent,shareIntent,resetShareIntent,s.importShare]);
  return null;
 }
