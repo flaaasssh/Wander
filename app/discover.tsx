@@ -99,12 +99,12 @@ export default function Discover(){
     <View style={{flexDirection:'row',gap:10,flexWrap:'wrap'}}><Button label="Open my Discovery Inbox ↗" onPress={()=>router.push('/inbox')}/><Button label="Meet the people behind the places" active={false} onPress={()=>router.push('/creators')}/></View>
   </View>
   <SectionTitle label="Stories worth following" sub="A little inspiration for the next place you save — find it on the map, then make it yours." action="Meet our contributors" onAction={()=>router.push('/creators')}/>
-  <View style={{flexDirection:'row',flexWrap:'wrap',gap:15}}>
+  <View style={{flexDirection:mobile?'column':'row',flexWrap:'wrap',gap:15}}>
    {[
     {title:'The art of doing less',category:'WATER & COAST',description:'Your next favourite beach might be hiding in plain sight.',img:images.hidden,id:'silver'},
     {title:'Into the green',category:'JUNGLE & VIEWPOINTS',description:'Leave the familiar and find a view worth slowing down for.',img:images.canopy,id:'jungle'},
     {title:'A table at golden hour',category:'FOOD & DRINK',description:'The kind of evening you wish would last longer.',img:images.sunset,id:'coco'}
-   ].map(story=><Pressable key={story.id} accessibilityRole="button" accessibilityLabel={'Explore story '+story.title} onPress={()=>{s.visit(story.id);router.push({pathname:'/place/[id]',params:{id:story.id}})}} style={{flex:1,flexBasis:mobile?undefined:'30%',minWidth:0,width:mobile?'100%':undefined,borderRadius:12,overflow:'hidden',backgroundColor:c.deep}}>
+   ].map(story=><Pressable key={story.id} accessibilityRole="button" accessibilityLabel={'Explore story '+story.title} onPress={()=>{s.visit(story.id);router.push({pathname:'/place/[id]',params:{id:story.id}})}} style={[styles.column,{flexGrow:mobile?undefined:1,flexBasis:mobile?undefined:'30%',borderRadius:12,overflow:'hidden',backgroundColor:c.deep}]}>
      <Photo source={story.img} height={350}>
       <View style={{flex:1,justifyContent:'flex-end',backgroundColor:'#102C3C88',padding:21,gap:8}}>
        <Text style={{color:'#F5D1BA',fontSize:10,letterSpacing:2,fontWeight:'700'}}>{story.category}</Text>

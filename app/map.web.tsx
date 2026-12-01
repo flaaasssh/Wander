@@ -106,19 +106,19 @@ export default function Map(){
   <View style={{padding:18,backgroundColor:c.white,borderRadius:23,gap:14,borderWidth:1,borderColor:c.line}}>
    <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:10}}>
     <Text style={styles.heading}>Your map, your perspective</Text>
-    <View style={{flexDirection:'row',gap:8}}>{(['Glow','Pins'] as const).map(m=><Button key={m} label={m==='Glow'?'✦ Glow view':'◎ Photo pins'} active={m===mode} onPress={()=>M(m)}/>)}</View>
+    <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{(['Glow','Pins'] as const).map(m=><Button key={m} label={m==='Glow'?'✦ Glow view':'◎ Photo pins'} active={m===mode} onPress={()=>M(m)}/>)}</View>
    </View>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{['Everyone','Following','My Wander','Creators','Locals','Travellers'].map(a=><Button key={a} label={a} active={a===source} onPress={()=>{F(a);S(null)}}/>)}</ScrollView>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{categories.map(x=><Button key={x} label={x} active={cat===x} onPress={()=>{C(x);S(null)}}/>)}</ScrollView>
   </View>
   <RealMap destination={destination} places={data} selected={selected} mode={mode} onSelect={onSelect} count={count} tint={tint}/>
   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:8,alignItems:'center'}}>
-   <View style={{flexDirection:'row',gap:8,alignItems:'center',flexWrap:'wrap'}}><Tag label={mode==='Glow'?'GLOW = RECOMMENDATIONS':'PINS = INDIVIDUAL PLACES'}/><Text style={[styles.body,{fontSize:11}]}>Demo data · Map © OpenStreetMap contributors</Text></View>
+   <View style={{flexDirection:'row',gap:8,alignItems:'center',flexWrap:'wrap',maxWidth:'100%'}}><Tag label={mode==='Glow'?'GLOW = RECOMMENDATIONS':'PINS = INDIVIDUAL PLACES'}/><Text style={[styles.body,{fontSize:11}]}>Demo data · Map © OpenStreetMap contributors</Text></View>
    <Button label="Import a place +" active={false} onPress={()=>router.push('/inbox')}/>
   </View>
   {picked?<View style={[styles.card,{flexDirection:'row',flexWrap:'wrap',alignItems:'stretch',gap:0}]}>
-    <View style={{flex:1,flexBasis:250,minWidth:190}}><Photo source={images[picked.id]||images.thailand} height={238}/></View>
-    <View style={{flex:2,flexBasis:260,padding:23,gap:11,justifyContent:'center'}}>
+    <View style={[styles.column,{flexGrow:1,flexBasis:250}]}><Photo source={images[picked.id]||images.thailand} height={238}/></View>
+    <View style={[styles.column,{flexGrow:2,flexBasis:260,padding:23,gap:11,justifyContent:'center'}]}>
      <Tag label={picked.category.toUpperCase()}/>
      <Text style={styles.heading}>{picked.name}</Text>
      <Text style={styles.body}>{picked.description}</Text>

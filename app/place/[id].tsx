@@ -60,7 +60,7 @@ export default function PlaceDetail(){
    </Photo>
   </View>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:18,alignItems:'flex-start'}}>
-   <View style={{flex:2,flexBasis:420,gap:18}}>
+   <View style={[styles.column,{flexGrow:2,flexBasis:420,gap:18}]}>
     <Text style={styles.eyebrow}>THE WANDER PERSPECTIVE</Text>
     <Text style={{fontSize:28,fontWeight:'800',color:c.dark,lineHeight:36,letterSpacing:-.8}}>{story.details}</Text>
     <Text style={styles.body}>{p.description} Discover more by exploring the location and the people who have recommended it.</Text>
@@ -70,7 +70,7 @@ export default function PlaceDetail(){
      <Tag label="THAILAND"/>
     </View>
    </View>
-   <View style={[styles.card,{flex:1,flexBasis:230,padding:23,gap:11,backgroundColor:c.deep}]}>
+   <View style={[styles.card,styles.column,{flexGrow:1,flexBasis:230,padding:23,gap:11,backgroundColor:c.deep}]}>
     <Text style={{fontSize:11,color:c.lime,fontWeight:'800',letterSpacing:1.5}}>THE COLLECTIVE VIEW</Text>
     <Text style={{fontSize:54,fontWeight:'900',color:'white',letterSpacing:-2}}>{s.count(p.id)}</Text>
     <Text style={{fontSize:14,color:'#DCECE2',lineHeight:23}}>independent {s.count(p.id)===1?'person recommends':'people recommend'} this location</Text>
@@ -79,14 +79,14 @@ export default function PlaceDetail(){
    </View>
   </View>
   <View style={{flexDirection:'row',gap:13,flexWrap:'wrap'}}>
-   {photos.slice(1).map((img,i)=><View key={i} style={{flex:1,flexBasis:260,minWidth:180,borderRadius:22,overflow:'hidden'}}><Photo source={img} height={250}><View style={{backgroundColor:'#0B22195C',padding:15}}><Text style={{fontSize:11,color:'white',fontWeight:'800',letterSpacing:1.1}}>VISUAL JOURNAL / {i+1}</Text></View></Photo></View>)}
+   {photos.slice(1).map((img,i)=><View key={i} style={[styles.column,{flexGrow:1,flexBasis:260,borderRadius:22,overflow:'hidden'}]}><Photo source={img} height={250}><View style={{backgroundColor:'#0B22195C',padding:15}}><Text style={{fontSize:11,color:'white',fontWeight:'800',letterSpacing:1.1}}>VISUAL JOURNAL / {i+1}</Text></View></Photo></View>)}
   </View>
   <Text style={[styles.body,{fontSize:11}]}>Editorial mood photography is illustrative and may not depict the exact property or location.</Text>
   <SectionTitle label="The people behind this place" sub="Explore individual voices rather than anonymous star ratings."/>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:14}}>
    {(showAll?r:r.slice(0,3)).map(rec=>{
     const person=people.find(x=>x.id===rec.personId);
-    return <View key={rec.id} style={[styles.card,{flex:1,flexBasis:265,minWidth:245,padding:21,gap:11}]}>
+    return <View key={rec.id} style={[styles.card,styles.column,{flexGrow:1,flexBasis:265,padding:21,gap:11}]}>
      <Tag label={rec.sponsored?'SPONSORED':person?.role.toUpperCase()||'CONTRIBUTOR'}/>
      <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
       <View style={{height:44,width:44,borderRadius:22,backgroundColor:c.sage,alignItems:'center',justifyContent:'center'}}><Text style={{fontWeight:'900',color:c.green}}>{(person?.name||'?').slice(0,1)}</Text></View>
@@ -100,7 +100,7 @@ export default function PlaceDetail(){
   </View>
   {r.length>3?<Button label={showAll?'Show fewer voices':'Show all recommendations'} active={false} onPress={()=>ShowAll(!showAll)}/>:null}
   <SectionTitle label={'Keep exploring '+p.destination} sub="Other nearby discoveries to add to your map." action="See destination map" onAction={goMap}/>
-  <View style={{flexDirection:'row',flexWrap:'wrap',gap:16}}>{near.slice(0,3).map(x=><View key={x.id} style={{flex:1,flexBasis:270,minWidth:245}}><PlaceCard p={x} compact/></View>)}</View>
+  <View style={{flexDirection:'row',flexWrap:'wrap',gap:16}}>{near.slice(0,3).map(x=><View key={x.id} style={[styles.column,{flexGrow:1,flexBasis:270}]}><PlaceCard p={x} compact/></View>)}</View>
   <View style={{backgroundColor:c.sage,padding:24,borderRadius:23,gap:10}}>
    <Text style={styles.heading}>Found somewhere special?</Text>
    <Text style={styles.body}>Keep it close. Save links you see on Instagram, TikTok and across the web into your own travel collection.</Text>
