@@ -26,7 +26,7 @@ jobs:
           GITHUB_PAGES: 'true'
       - name: Configure GitHub Pages SPA fallback
         run: |
-          for route in discover map creators contribute mine inbox trips; do
+          for route in discover map creators contribute mine inbox trips creator/creator creator/local creator/traveller; do
             mkdir -p "dist/$route"
             cp dist/index.html "dist/$route/index.html"
           done

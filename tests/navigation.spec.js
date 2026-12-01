@@ -50,6 +50,33 @@ test('save a location and import an inbox link',async({page})=>{
  await expect(page.getByText('✓ Saved to map')).toBeVisible();
 });
 
+test('inbox profile links follow Wander creators and saved reels become trip ideas',async({page})=>{
+ await page.goto('/inbox');
+ const input=page.getByPlaceholder('Paste an Instagram / TikTok / YouTube link');
+ const submit=page.getByRole('button',{name:'Import to my inbox →'});
+ await input.fill('https://flaaasssh.github.io/Wander/creator/creator');
+ await submit.click();
+ const follow=page.getByRole('button',{name:'Follow Island guide (demo)',exact:true});
+ await follow.click();
+ await expect(page.getByRole('button',{name:'✓ Following',exact:true})).toBeVisible();
+ await page.reload();
+ await expect(page.getByRole('button',{name:'✓ Following',exact:true})).toBeVisible();
+ await input.fill('Silver Beach https://www.instagram.com/reel/SamuiTrip/?igsh=abc');
+ await submit.click();
+ await page.getByRole('button',{name:'Review & save',exact:true}).click();
+ await page.getByRole('button',{name:'Save place to my map',exact:true}).click();
+ await page.getByRole('button',{name:'Add to trip',exact:true}).click();
+ await page.getByPlaceholder('Trip name').fill('Samui getaway');
+ await page.getByPlaceholder('Start YYYY-MM-DD',{exact:true}).fill('2027-01-01');
+ await page.getByPlaceholder('End YYYY-MM-DD',{exact:true}).fill('2027-01-05');
+ await page.getByRole('button',{name:'Create trip',exact:true}).click();
+ await page.getByRole('button',{name:'Add idea to Samui getaway',exact:true}).click();
+ await page.getByRole('button',{name:'Put on a day',exact:true}).click();
+ await page.getByPlaceholder('Date YYYY-MM-DD (blank to unschedule)').fill('2027-01-03');
+ await page.getByRole('button',{name:'Save day',exact:true}).click();
+ await expect(page.getByText('2027-01-03',{exact:true})).toBeVisible();
+});
+
 test('editorial story opens place details and can be saved',async({page})=>{
  await page.goto('/discover');
  await page.getByRole('button',{name:'Explore story The art of doing less'}).click();

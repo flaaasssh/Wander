@@ -1,4 +1,4 @@
-import type { Place } from './data';
+import {people, type Place} from './data';
 
 export type SourcePlatform = 'Instagram'|'TikTok'|'YouTube'|'Website'|'Shared text';
 export type InboxStatus = 'needs_review'|'ready'|'saved';
@@ -39,6 +39,19 @@ export function platformFor(url:string):SourcePlatform {
  if(host==='youtube.com'||host.endsWith('.youtube.com')||host==='youtu.be')return 'YouTube';
  return 'Website';
 }
+export function creatorProfileUrl(id:string):string {
+ return 'https://flaaasssh.github.io/Wander/creator/'+encodeURIComponent(id);
+}
+
+export function creatorFromProfileLink(link:string){
+ try {
+   const url=new URL(link);
+   if(url.origin!=='https://flaaasssh.github.io')return undefined;
+   const match=url.pathname.match(/^\/Wander\/creator\/([a-z0-9-]+)\/?$/);
+   return people.find(person=>person.id!=='me'&&person.id===match?.[1]);
+ }catch{return undefined;}
+}
+
 export function matchPlace(text:string,places:Place[]):Place|null{
  const cleaned=' '+text.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ';
  const matches=places.filter(p=>{
@@ -53,7 +66,8 @@ export function makeInboxItem(raw:string,places:Place[],title=''):InboxItem|null
  const sourceUrl=extractUrl(sourceText);
  const clean=sourceUrl?canonicalUrl(sourceUrl):'';
  if(sourceUrl&&!clean)return null;
- const guess=matchPlace(sourceText.replace(sourceUrl,' '),places);
+ const creator=creatorFromProfileLink(clean);
+ const guess=creator?null:matchPlace(sourceText.replace(sourceUrl,' ')+' '+title,places);
  const key=clean||'text:'+sourceText.toLocaleLowerCase().replace(/\s+/g,' ').slice(0,250);
- return {id:'inbox-'+Date.now()+'-'+Math.random().toString(36).slice(2,9),canonicalKey:key,sourceUrl:clean,sourceText,platform:platformFor(clean),title:title.trim().slice(0,120)||(guess?.name||'New travel discovery'),createdAt:new Date().toISOString(),status:guess?'ready':'needs_review',placeId:guess?.id||null,collectionIds:[]};
+ return {id:'inbox-'+Date.now()+'-'+Math.random().toString(36).slice(2,9),canonicalKey:key,sourceUrl:clean,sourceText,platform:platformFor(clean),title:creator?.name||title.trim().slice(0,120)||guess?.name||'New travel discovery',createdAt:new Date().toISOString(),status:guess?'ready':'needs_review',placeId:guess?.id||null,collectionIds:[]};
 }
