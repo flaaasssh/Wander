@@ -9,11 +9,13 @@ const surfaceUrl=`${earthAssets}/blue-marble.jpg`;
 const normalUrl=`${earthAssets}/earth_normal_2048.jpg`;
 const roughnessUrl=`${earthAssets}/surface-roughness.jpg`;
 
-export default function ExplodedEarth({expanded=false,rotation}:{expanded?:boolean;rotation?:React.RefObject<number>}){
+export default function ExplodedEarth({expanded=false,rotation,paused=false}:{expanded?:boolean;rotation?:React.RefObject<number>;paused?:boolean}){
  const host=useRef<HTMLDivElement>(null);
  const manual=useRef(expanded);
+ const pausedRef=useRef(paused);
  const [unsupported,setUnsupported]=useState(false);
  useEffect(()=>{manual.current=expanded},[expanded]);
+ useEffect(()=>{pausedRef.current=paused},[paused]);
  useEffect(()=>{
   const target=host.current;if(!target)return;
   let disposed=false,raf=0,renderer:Three.WebGLRenderer|undefined;
@@ -25,21 +27,21 @@ export default function ExplodedEarth({expanded=false,rotation}:{expanded?:boole
     if(disposed)return;
     const scene=new T.Scene();
     const camera=new T.PerspectiveCamera(36,1,.1,100);
-    camera.position.set(0,.08,5.25);
+    camera.position.set(0,.08,4.8);
     renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
     renderer.setClearColor(0,0);
     renderer.outputColorSpace=T.SRGBColorSpace;
     renderer.toneMapping=T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.1;
+    renderer.toneMappingExposure=1.03;
     renderer.domElement.style.width='100%';
     renderer.domElement.style.height='100%';
     renderer.domElement.style.display='block';
     renderer.domElement.setAttribute('aria-hidden','true');
     target.appendChild(renderer.domElement);
     const world=new T.Group();scene.add(world);
-    const ambient=new T.AmbientLight(0xd8e7ff,.7);scene.add(ambient);
-    const sun=new T.DirectionalLight(0xfff2df,2.55);sun.position.set(-3,2,5);scene.add(sun);
+    const ambient=new T.AmbientLight(0xd8e7ff,.92);scene.add(ambient);
+    const sun=new T.DirectionalLight(0xfff7e8,2.1);sun.position.set(-3,2,5);scene.add(sun);
     const rim=new T.DirectionalLight(0x4eb4ee,1.7);rim.position.set(3,-2,-4);scene.add(rim);
 
     let needsRender=true;
@@ -59,14 +61,14 @@ export default function ExplodedEarth({expanded=false,rotation}:{expanded?:boole
      earthMaterial.needsUpdate=true;
      needsRender=true;
     });
-    earthMaterial.normalScale.set(.36,.36);
+    earthMaterial.normalScale.set(.54,.54);
     const textures=[loadMap(surfaceUrl,'map'),loadMap(normalUrl,'normalMap'),loadMap(roughnessUrl,'roughnessMap')];
     const bandStarts=[0,Math.PI*.325,Math.PI*.675];
     const bandEnds=[Math.PI*.325,Math.PI*.675,Math.PI];
     const segments=bandStarts.map((theta,i)=>{
      const group=new T.Group();world.add(group);
      const bandHeight=bandEnds[i]-theta;
-     const geometry=new T.SphereGeometry(1,160,56,0,Math.PI*2,theta,bandHeight);
+     const geometry=new T.SphereGeometry(1,192,64,0,Math.PI*2,theta,bandHeight);
      // SphereGeometry gives each band a full-height UV range. Sample only its latitude span.
      const uv=geometry.attributes.uv;
      for(let vertex=0;vertex<uv.count;vertex++){
@@ -146,12 +148,21 @@ export default function ExplodedEarth({expanded=false,rotation}:{expanded?:boole
      new T.Vector3(-.20,-.79,-.2)
     ];
     let split=0;
+    let elapsed=0, lastFrame=0;
+    let isVisible=true;
+    const visibility=new IntersectionObserver(([entry])=>{isVisible=entry.isIntersecting});
+    visibility.observe(target);
     camera.lookAt(0,0,0);
-    const animate=()=>{
+    const animate=(now=performance.now())=>{
      if(disposed)return;
      raf=requestAnimationFrame(animate);
+     const dt=Math.min(now-(lastFrame||now),50);
+     lastFrame=now;
+     if(!isVisible || document.hidden)return;
      const progress=rotation?.current??0;
-     const angle=-1.6+(reducedMotion.matches?0:progress*Math.PI*2);
+     if(!reducedMotion.matches && !manual.current && !pausedRef.current) elapsed+=dt;
+     // Start on the Indian Ocean, close to the locations featured in Discover.
+     const angle=2.97+(reducedMotion.matches?0:progress*Math.PI*2+elapsed*.000035);
      const targetSplit=Number(manual.current);
      const remaining=targetSplit-split;
      const nextSplit=reducedMotion.matches||Math.abs(remaining)<.001
@@ -177,7 +188,9 @@ export default function ExplodedEarth({expanded=false,rotation}:{expanded?:boole
     const resize=()=>{
      if(disposed||!renderer)return;
      const w=Math.max(1,target.clientWidth),h=Math.max(1,target.clientHeight);
-     camera.aspect=w/h;camera.updateProjectionMatrix();
+     camera.aspect=w/h;
+     camera.position.z=Math.max(4.8,3.65/camera.aspect);
+     camera.updateProjectionMatrix();
      renderer.setSize(w,h,false);
      needsRender=true;
     };
@@ -186,6 +199,7 @@ export default function ExplodedEarth({expanded=false,rotation}:{expanded?:boole
     cleanup=()=>{
      cancelAnimationFrame(raf);
      observer?.disconnect();
+     visibility.disconnect();
      textures.forEach(texture=>texture.dispose());
      scene.traverse(o=>{
       const m=o as Three.Mesh;

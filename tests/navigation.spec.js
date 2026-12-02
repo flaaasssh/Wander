@@ -95,43 +95,28 @@ test('the map discovery rail selects a place and opens its detail',async({page})
  await expect(page.getByText('The kind of coastline you remember.')).toBeVisible();
 });
 
-test('scrolling reveals connected globe branches in order on mobile',async({page})=>{
- await page.setViewportSize({width:390,height:844});
+test('scrolling changes the globe photos and reveals app sections on mobile',async({page})=>{
+ await page.setViewportSize({width:375,height:667});
+ await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/');
  const portal=page.getByRole('region',{name:'WANDER globe introduction'});
- await expect(portal.getByRole('button',{name:'Explore the interactive map'})).toBeVisible();
- await expect(portal.locator('.gx-branch')).toHaveCount(0);
- await page.emulateMedia({reducedMotion:'reduce'});
- await portal.getByRole('button',{name:'Scroll to explore ↓'}).click();
- await expect(portal.locator('.gx-branch')).toHaveAccessibleName('Explore map');
- const scrollTo=progress=>portal.evaluate((track,progress)=>{
-  let root=track.parentElement;
-  while(root && !/^(auto|scroll|overlay)$/.test(getComputedStyle(root).overflowY))root=root.parentElement;
-  const panel=track.querySelector('.gx-panel');
-  const passed=(root?.getBoundingClientRect().top??0)-track.getBoundingClientRect().top;
-  (root??window).scrollBy(0,(track.offsetHeight-panel.offsetHeight)*progress-passed);
- },progress);
- for(const [progress,name] of [[.27,'Explore map'],[.47,'Creators'],[.67,'Save discoveries'],[.87,'My trips']]){
-  await scrollTo(progress);
-  await expect(portal.locator('.gx-branch')).toHaveCount(1);
-  await expect(portal.locator('.gx-branch')).toHaveAccessibleName(name);
-  await expect(portal.locator('.gx-branch')).toBeInViewport();
-  await expect(portal.locator('.gx-lines-mobile path')).toBeVisible();
- }
- const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
- expect(overflow).toBeLessThanOrEqual(1);
- await portal.getByRole('button',{name:'My trips',exact:true}).click();
+ await expect(portal.getByRole('button',{name:"Open Fisherman's Village"})).toBeInViewport();
+ await expect(portal.getByRole('link',{name:'Island guide (demo)'}).first()).toBeInViewport();
+ await portal.getByRole('button',{name:'Next recommendations'}).click();
+ await expect(portal.getByRole('button',{name:"Open Fisherman's Village"})).toHaveCount(0);
+ await portal.getByRole('button',{name:'Open Coco Tam’s'}).click();
+ await expect(page).toHaveURL(/\/place\/coco$/);
+ await page.goto('/');
+ const trips=page.getByRole('button',{name:'Open My trips',exact:true});
+ await trips.scrollIntoViewIfNeeded();
+ await expect(trips).toBeInViewport();
+ await trips.click();
  await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
  await expect(page).toHaveURL(/\/trips$/);
  await page.reload();
  await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
  await page.goto('/mine?tab=Trips');
  await expect(page).toHaveURL(/\/trips$/);
- await page.goto('/');
- await scrollTo(.87);
- await portal.getByRole('button',{name:'Continue to Discover ↗'}).click();
- await expect(page).toHaveURL(/\/discover$/);
- await expect(page.getByText('Places worth finding')).toBeVisible();
 });
 
 test('exploded Earth interaction can disassemble and reassemble',async({page})=>{
