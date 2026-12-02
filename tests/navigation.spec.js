@@ -128,12 +128,12 @@ test('a recommendation rotates in automatically with a geographic connector',asy
  await expect(connector).toBeVisible();
 });
 
-test('the globe discovery sequence covers six new countries and loops to Thailand',async({page})=>{
+test('the globe discovery sequence includes ocean stops and loops to Thailand',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/');
  const portal=page.getByRole('region',{name:'WANDER globe introduction'});
  const next=portal.getByRole('button',{name:'Next discovery'});
- for(const name of ['Mount Fuji','Milford Sound','Grand Canyon South Rim','Christ the Redeemer','Eiffel Tower','Table Mountain',"Fisherman's Village"]){
+ for(const name of ['Mount Fuji','Milford Sound','Suva','Bora Bora','Grand Canyon South Rim','Santa Cruz Island','Willemstad','Christ the Redeemer','Ponta Delgada','Eiffel Tower','Table Mountain','Zanzibar','La Digue','Hulhulé',"Fisherman's Village"]){
   await next.click();
   await expect(portal.getByRole('button',{name:`Open ${name}`,exact:true})).toBeVisible();
  }

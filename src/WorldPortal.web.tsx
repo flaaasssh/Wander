@@ -14,10 +14,18 @@ const stories=[
  {place:{...thailand,destination:'Koh Samui, Thailand'},person:people[0],photo:images.fisher},
  {place:{name:'Mount Fuji',destination:'Japan',lat:35.36,lon:138.73},photo:images.japan},
  {place:{name:'Milford Sound',destination:'New Zealand',lat:-44.6483,lon:167.9058},photo:images.forest},
+ {place:{name:'Suva',destination:'Fiji',lat:-18.1416,lon:178.4419},photo:images.local},
+ {place:{name:'Bora Bora',destination:'French Polynesia',lat:-16.5004,lon:-151.7415},photo:images.hero},
  {place:{name:'Grand Canyon South Rim',destination:'United States',lat:36.0619,lon:-112.1077},photo:images.sunset},
+ {place:{name:'Santa Cruz Island',destination:'Galápagos, Ecuador',lat:-0.6394,lon:-90.3661},photo:images.hidden},
+ {place:{name:'Willemstad',destination:'Curaçao',lat:12.1084,lon:-68.9335},photo:images.old},
  {place:{name:'Christ the Redeemer',destination:'Brazil',lat:-22.9519,lon:-43.2105},photo:images.canopy},
+ {place:{name:'Ponta Delgada',destination:'Azores, Portugal',lat:37.7395,lon:-25.6687},photo:images.forest},
  {place:{name:'Eiffel Tower',destination:'France',lat:48.8582,lon:2.2945},photo:images.paris},
  {place:{name:'Table Mountain',destination:'South Africa',lat:-33.9628,lon:18.4098},photo:images.coast},
+ {place:{name:'Zanzibar',destination:'Tanzania',lat:-6.1659,lon:39.2026},photo:images.thailand},
+ {place:{name:'La Digue',destination:'Seychelles',lat:-4.3554,lon:55.8353},photo:images.coast},
+ {place:{name:'Hulhulé',destination:'Maldives',lat:4.1833,lon:73.5333},photo:images.silver},
 ].map(story=>{
  const photo=new URL(story.photo);
  photo.searchParams.set('w','320');
