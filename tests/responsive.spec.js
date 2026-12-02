@@ -24,8 +24,10 @@ test.describe('iPhone-width layout', () => {
     test(`${path} fits a 375px viewport`, async ({page}) => {
       await page.goto(path);
       await expectToFit(page.getByText(heading, {exact: true}));
-      await expectToFit(page.getByRole('button', {name: 'Open Discovery Inbox', exact: true}));
-      const screen = page.getByRole('button', {name: 'WANDER home'}).locator('xpath=../../..');
+      const home = page.getByRole('button', {name: 'WANDER home'});
+      const header = home.locator('..');
+      await expectToFit(header.getByRole('button', {name: 'Open Discovery Inbox', exact: true}));
+      const screen = home.locator('xpath=../../..');
       await expect.poll(() => screen.evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0);
     });
   }
