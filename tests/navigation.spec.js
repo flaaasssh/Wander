@@ -133,9 +133,13 @@ test('the globe discovery sequence includes ocean stops and loops to Thailand',a
  await page.goto('/');
  const portal=page.getByRole('region',{name:'WANDER globe introduction'});
  const next=portal.getByRole('button',{name:'Next discovery'});
+ let side='left';
+ await expect(portal.locator('.gx-story')).toHaveClass(/gx-story-left/);
  for(const name of ['Mount Fuji','Milford Sound','Suva','Bora Bora','Grand Canyon South Rim','Santa Cruz Island','Willemstad','Christ the Redeemer','Ponta Delgada','Eiffel Tower','Table Mountain','Zanzibar','La Digue','Hulhulé',"Fisherman's Village"]){
   await next.click();
   await expect(portal.getByRole('button',{name:`Open ${name}`,exact:true})).toBeVisible();
+  side=side==='left'?'right':'left';
+  await expect(portal.locator('.gx-story')).toHaveClass(`gx-story gx-story-${side}`);
  }
 });
 

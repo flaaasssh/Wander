@@ -39,18 +39,19 @@ export default function WorldPortal(){
  const connector = useRef<SVGSVGElement>(null);
  const line = useRef<SVGLineElement>(null);
  const pin = useRef<SVGCircleElement>(null);
- const [scene, setScene] = useState(0);
+ const [scene, setScene] = useState({index:0, side:"left"});
  const [paused, setPaused] = useState(false);
  const [expanded, setExpanded] = useState(false);
  const [scrolled, setScrolled] = useState(false);
  const rotation=useRef(stories[0].angle);
  const featured=useRef(0);
- const story=stories[scene];
+ const story=stories[scene.index];
+ const showStory=(index:number)=>setScene(previous=>({index,side:previous.side==="left"?"right":"left"}));
  const nextStory=()=>{
   const next=(featured.current+1)%stories.length;
   rotation.current=stories[next].angle;
   featured.current=next;
-  setScene(next);
+  showStory(next);
  };
 
  useEffect(()=>{
@@ -74,7 +75,7 @@ export default function WorldPortal(){
     }
     if(nearest!==featured.current){
      featured.current=nearest;
-     setScene(nearest);
+     showStory(nearest);
     }
    }
    frame=requestAnimationFrame(spin);
@@ -144,7 +145,8 @@ export default function WorldPortal(){
    .gx-topnav button,.gx-control button{padding:9px 0;border:0;background:none;color:#e0e9eb;font-size:12px}
    .gx-stage{position:relative;flex:1;min-height:0;max-height:min(71svh,114vw);width:100%;margin:auto 0}
    .gx-real-earth{position:absolute;inset:0}
-   .gx-story{position:absolute;z-index:2;left:clamp(5%,calc(50% - 315px),26%);top:15%;width:clamp(120px,23%,194px);display:grid;justify-items:center;gap:5px;text-align:center;animation:gx-rise .5s ease-out both}
+   .gx-story{position:absolute;z-index:2;--gx-inset:clamp(5%,calc(50% - 315px),26%);--gx-entry-x:-12px;left:var(--gx-inset);top:15%;width:clamp(120px,23%,194px);display:grid;justify-items:center;gap:5px;text-align:center;animation:gx-rise .5s ease-out both}
+   .gx-story-right{--gx-entry-x:12px;left:auto;right:var(--gx-inset)}
    .gx-overlay{position:absolute;inset:0;opacity:var(--gx-story-opacity,1);pointer-events:none}
    .gx-overlay .gx-story{pointer-events:auto}
    .gx-connector{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;overflow:visible}
@@ -161,9 +163,9 @@ export default function WorldPortal(){
    .gx-control{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px}
    .gx-control button{min-height:40px}
    .gx-control button:first-child,.gx button:hover{color:#f4c7a8}
-   @keyframes gx-rise{from{opacity:0;translate:0 12px;scale:.88}to{opacity:1;translate:0 0;scale:1}}
+   @keyframes gx-rise{from{opacity:0;translate:var(--gx-entry-x) 8px;scale:.88}to{opacity:1;translate:0 0;scale:1}}
    @media(max-width:600px){
-    .gx-story{left:2%;top:8%;width:38%}
+    .gx-story{--gx-inset:2%;top:8%;width:38%}
     .gx-brand{font-size:15px}
     .gx-topnav button{font-size:11px}
    }
@@ -185,7 +187,7 @@ export default function WorldPortal(){
       <svg className="gx-connector" ref={connector} aria-hidden="true">
        <line ref={line}/><circle ref={pin} r="4"/>
       </svg>
-      <article key={story.place.name} className="gx-story">
+      <article key={story.place.name} className={`gx-story gx-story-${scene.side}`}>
        <button ref={photoButton} type="button" className="gx-photo" aria-label={`Open ${story.place.name}`}
         onClick={()=>{
          if('id' in story.place) router.push({pathname:'/place/[id]',params:{id:story.place.id}});
