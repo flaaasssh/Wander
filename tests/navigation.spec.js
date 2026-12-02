@@ -102,12 +102,12 @@ test('globe recommendations fade out before the app sections on mobile',async({p
  const portal=page.getByRole('region',{name:'WANDER globe introduction'});
  await expect(portal.getByRole('button',{name:"Open Fisherman's Village"})).toBeInViewport();
  await expect(portal.getByRole('link',{name:'Island guide (demo)'}).first()).toBeInViewport();
- await portal.getByRole('button',{name:'Next recommendation'}).click();
- await expect(portal.getByRole('button',{name:'Open Silver Beach'})).toBeInViewport();
+ await portal.getByRole('button',{name:'Next discovery'}).click();
+ await expect(portal.getByRole('button',{name:'Open Mount Fuji'})).toBeInViewport();
  const trips=page.getByRole('button',{name:'Open My trips',exact:true});
  await trips.scrollIntoViewIfNeeded();
  await expect(trips).toBeInViewport();
- await expect(portal.getByRole('button',{name:'Open Silver Beach'})).toBeHidden();
+ await expect(portal.getByRole('button',{name:'Open Mount Fuji'})).toBeHidden();
  await trips.click();
  await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
  await expect(page).toHaveURL(/\/trips$/);
@@ -124,8 +124,19 @@ test('a recommendation rotates in automatically with a geographic connector',asy
  const connector=portal.locator('.gx-connector');
  await expect(connector).toBeVisible();
  await expect(connector.locator('circle')).toHaveAttribute('cx',/^[1-9]/);
- await expect(portal.getByRole('button',{name:'Open Silver Beach'})).toBeVisible({timeout:10000});
+ await expect(portal.getByRole('button',{name:'Open Mount Fuji'})).toBeVisible({timeout:10000});
  await expect(connector).toBeVisible();
+});
+
+test('the globe discovery sequence covers six new countries and loops to Thailand',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/');
+ const portal=page.getByRole('region',{name:'WANDER globe introduction'});
+ const next=portal.getByRole('button',{name:'Next discovery'});
+ for(const name of ['Mount Fuji','Milford Sound','Grand Canyon South Rim','Christ the Redeemer','Eiffel Tower','Table Mountain',"Fisherman's Village"]){
+  await next.click();
+  await expect(portal.getByRole('button',{name:`Open ${name}`,exact:true})).toBeVisible();
+ }
 });
 
 test('exploded Earth interaction can disassemble and reassemble',async({page})=>{

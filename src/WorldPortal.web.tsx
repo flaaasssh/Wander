@@ -1,9 +1,28 @@
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {router} from 'expo-router';
 import ExplodedEarth from './ExplodedEarth.web';
-import {people} from './data';
+import {people,places} from './data';
 import {images} from './media';
-import {useWander} from './store';
+
+
+const degreesToRadians=Math.PI/180;
+const fullTurn=2*Math.PI;
+const rotationDuration=36000;
+const facing=(longitude:number)=>-Math.PI/2-longitude*degreesToRadians;
+const thailand=places.find(place=>place.id==='fisher')!;
+const stories=[
+ {place:{...thailand,destination:'Koh Samui, Thailand'},person:people[0],photo:images.fisher},
+ {place:{name:'Mount Fuji',destination:'Japan',lat:35.36,lon:138.73},photo:images.japan},
+ {place:{name:'Milford Sound',destination:'New Zealand',lat:-44.6483,lon:167.9058},photo:images.forest},
+ {place:{name:'Grand Canyon South Rim',destination:'United States',lat:36.0619,lon:-112.1077},photo:images.sunset},
+ {place:{name:'Christ the Redeemer',destination:'Brazil',lat:-22.9519,lon:-43.2105},photo:images.canopy},
+ {place:{name:'Eiffel Tower',destination:'France',lat:48.8582,lon:2.2945},photo:images.paris},
+ {place:{name:'Table Mountain',destination:'South Africa',lat:-33.9628,lon:18.4098},photo:images.coast},
+].map(story=>{
+ const photo=new URL(story.photo);
+ photo.searchParams.set('w','320');
+ return {...story,photo:photo.href,angle:facing(story.place.lon)};
+});
 
 export default function WorldPortal(){
  const section = useRef<HTMLElement>(null);
@@ -16,27 +35,48 @@ export default function WorldPortal(){
  const [paused, setPaused] = useState(false);
  const [expanded, setExpanded] = useState(false);
  const [scrolled, setScrolled] = useState(false);
- const {places, recs} = useWander();
- const stories = useMemo(()=>places.flatMap((place,index)=>{
-  const recommenders = people.filter(person=>person.id!=='me' && recs.some(rec=>
-   rec.placeId===place.id && rec.personId===person.id && !rec.sponsored));
-  if(!recommenders.length || !images[place.id]) return [];
-  const person = recommenders[index % recommenders.length];
-  const photo = new URL(images[place.id]);
-  photo.searchParams.set('w','320');
-  return [{place, person, photo:photo.href}];
- }),[places,recs]);
- const story = stories[scene % stories.length];
- const nextStory = useCallback(()=>setScene(value=>value+1),[]);
+ const rotation=useRef(stories[0].angle);
+ const featured=useRef(0);
+ const story=stories[scene];
+ const nextStory=()=>{
+  const next=(featured.current+1)%stories.length;
+  rotation.current=stories[next].angle;
+  featured.current=next;
+  setScene(next);
+ };
 
  useEffect(()=>{
-  if(paused || expanded || scrolled || stories.length<2) return;
-  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const timer=window.setInterval(()=>{
-   if(!motion.matches && !document.hidden && !overlay.current?.contains(document.activeElement)) nextStory();
-  },5000);
-  return ()=>window.clearInterval(timer);
- },[paused,expanded,scrolled,stories.length,nextStory,scene]);
+  const track=section.current;
+  if(paused || expanded || !track) return;
+  let visible=true;
+  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});
+  observer.observe(track);
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let frame=0;
+  let previous=0;
+  const spin=(now:number)=>{
+   const elapsed=previous?now-previous:0;
+   previous=now;
+   if(visible && !media.matches && !document.hidden && !overlay.current?.contains(document.activeElement)){
+    rotation.current=(rotation.current-fullTurn*Math.min(elapsed,100)/rotationDuration)%fullTurn;
+    // The highest cosine is the longitude closest to the center of the visible globe.
+    let nearest=featured.current;
+    for(let index=0;index<stories.length;index++){
+     if(Math.cos(stories[index].angle-rotation.current)>Math.cos(stories[nearest].angle-rotation.current)) nearest=index;
+    }
+    if(nearest!==featured.current){
+     featured.current=nearest;
+     setScene(nearest);
+    }
+   }
+   frame=requestAnimationFrame(spin);
+  };
+  frame=requestAnimationFrame(spin);
+  return ()=>{
+   cancelAnimationFrame(frame);
+   observer.disconnect();
+  };
+ },[paused,expanded]);
 
  useEffect(()=>{
   const track=section.current;
@@ -132,23 +172,22 @@ export default function WorldPortal(){
      </nav>
     </header>
     <div className="gx-stage" aria-label="3D Earth globe">
-     <div className="gx-real-earth"><ExplodedEarth expanded={expanded} location={story?.place} onProject={project} paused={paused}/></div>
+     <div className="gx-real-earth"><ExplodedEarth expanded={expanded} location={story.place} onProject={project} rotation={rotation}/></div>
      {!expanded && story && <div className="gx-overlay" ref={overlay} inert={scrolled} aria-hidden={scrolled}>
       <svg className="gx-connector" ref={connector} aria-hidden="true">
        <line ref={line}/><circle ref={pin} r="4"/>
       </svg>
-      <article key={story.place.id} className="gx-story">
+      <article key={story.place.name} className="gx-story">
        <button ref={photoButton} type="button" className="gx-photo" aria-label={`Open ${story.place.name}`}
-        onClick={()=>router.push({pathname:'/place/[id]',params:{id:story.place.id}})}>
+        onClick={()=>{
+         if('id' in story.place) router.push({pathname:'/place/[id]',params:{id:story.place.id}});
+         else window.open(`https://www.google.com/maps/search/?api=1&query=${story.place.lat},${story.place.lon}`,'_blank','noopener,noreferrer');
+        }}>
         <img src={story.photo} alt="" width="116" height="116"/>
        </button>
        <div className="gx-caption">
         <strong>{story.place.name}</strong>
-        <a href={`${process.env.EXPO_BASE_URL??''}/creator/${story.person.id}`} onClick={event=>{
-         if(event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-         event.preventDefault();
-         router.push({pathname:'/creator/[id]',params:{id:story.person.id}});
-        }}>{story.person.name}</a>
+        {story.person && <a href={`${process.env.EXPO_BASE_URL??''}/creator/${story.person.id}`}>{story.person.name}</a>}
        </div>
       </article>
      </div>}
@@ -157,7 +196,7 @@ export default function WorldPortal(){
      <h1>There is more out there.</h1>
      {story && !expanded && !scrolled && <p>Illustrative photo · {story.place.destination}</p>}
      <div className="gx-control">
-      {stories.length>1 && !expanded && !scrolled && <button type="button" onClick={nextStory}>Next recommendation</button>}
+      {stories.length>1 && !expanded && !scrolled && <button type="button" onClick={nextStory}>Next discovery</button>}
       <button className="gx-spin" type="button" onClick={()=>setPaused(value=>!value)}>{paused?'Resume animation':'Pause animation'}</button>
       <button type="button" aria-pressed={expanded} onClick={()=>setExpanded(value=>!value)}>
        {expanded?'Reassemble the world':'Explore the world within'}

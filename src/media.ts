@@ -15,6 +15,8 @@ export const images:Record<string,string>={
  thailand:u('photo-1537996194471-e657df975ab4',1500),
  'Koh Samui':u('photo-1507525428034-b723cf961d3e',1400),
  Phuket:u('photo-1510414842594-a61c69b5ae57',1400),
+ japan:u('photo-1493976040374-85c8e12f0c0e',1000),
+ paris:u('photo-1502602898657-3e91760cbb34',1000),
  fisher:u('photo-1500534623283-312aade485b7',1000),
  silver:u('photo-1507525428034-b723cf961d3e',1000),
  coco:u('photo-1514933651103-005eec06c04b',1000),
