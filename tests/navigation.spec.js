@@ -12,7 +12,7 @@ test('all primary sections and navigation work',async({page})=>{
  await expect(page.getByText('Every place has a story.')).toBeVisible();
  await page.getByRole('button',{name:'My Wander',exact:true}).first().click();
  await expect(page.getByText('My Wander.')).toBeVisible();
- await page.getByRole('button',{name:'Open Discovery Inbox',exact:true}).click();
+ await page.getByRole('button',{name:'Open Discovery Inbox',exact:true}).first().click();
  await expect(page.getByText('Discovery Inbox.')).toBeVisible();
  await page.getByRole('button',{name:'WANDER home'}).click();
  await expect(page.getByText('There is more out there.')).toBeVisible();
@@ -35,7 +35,7 @@ test('save a location and import an inbox link',async({page})=>{
  await page.getByRole('button',{name:'Save place'}).first().click();
  await page.getByRole('button',{name:'My Wander',exact:true}).first().click();
  await expect(page.getByText('1', {exact:true}).first()).toBeVisible();
- await page.getByRole('button',{name:'Open Discovery Inbox',exact:true}).click();
+ await page.getByRole('button',{name:'Open Discovery Inbox',exact:true}).first().click();
  const importButton=page.getByRole('button',{name:'Import to my inbox →'});
  await expect(importButton).toBeDisabled();
  await page.getByPlaceholder('Paste an Instagram / TikTok / YouTube link').fill('https://www.instagram.com/reel/DemoExample123/?utm_source=test');
@@ -95,21 +95,19 @@ test('the map discovery rail selects a place and opens its detail',async({page})
  await expect(page.getByText('The kind of coastline you remember.')).toBeVisible();
 });
 
-test('scrolling changes the globe photos and reveals app sections on mobile',async({page})=>{
+test('globe recommendations fade out before the app sections on mobile',async({page})=>{
  await page.setViewportSize({width:375,height:667});
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/');
  const portal=page.getByRole('region',{name:'WANDER globe introduction'});
  await expect(portal.getByRole('button',{name:"Open Fisherman's Village"})).toBeInViewport();
  await expect(portal.getByRole('link',{name:'Island guide (demo)'}).first()).toBeInViewport();
- await portal.getByRole('button',{name:'Next recommendations'}).click();
- await expect(portal.getByRole('button',{name:"Open Fisherman's Village"})).toHaveCount(0);
- await portal.getByRole('button',{name:'Open Coco Tam’s'}).click();
- await expect(page).toHaveURL(/\/place\/coco$/);
- await page.goto('/');
+ await portal.getByRole('button',{name:'Next recommendation'}).click();
+ await expect(portal.getByRole('button',{name:'Open Silver Beach'})).toBeInViewport();
  const trips=page.getByRole('button',{name:'Open My trips',exact:true});
  await trips.scrollIntoViewIfNeeded();
  await expect(trips).toBeInViewport();
+ await expect(portal.getByRole('button',{name:'Open Silver Beach'})).toBeHidden();
  await trips.click();
  await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
  await expect(page).toHaveURL(/\/trips$/);
@@ -117,6 +115,17 @@ test('scrolling changes the globe photos and reveals app sections on mobile',asy
  await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
  await page.goto('/mine?tab=Trips');
  await expect(page).toHaveURL(/\/trips$/);
+});
+
+test('a recommendation rotates in automatically with a geographic connector',async({page})=>{
+ await page.goto('/');
+ const portal=page.getByRole('region',{name:'WANDER globe introduction'});
+ await expect(portal.getByRole('button',{name:"Open Fisherman's Village"})).toBeVisible();
+ const connector=portal.locator('.gx-connector');
+ await expect(connector).toBeVisible();
+ await expect(connector.locator('circle')).toHaveAttribute('cx',/^[1-9]/);
+ await expect(portal.getByRole('button',{name:'Open Silver Beach'})).toBeVisible({timeout:10000});
+ await expect(connector).toBeVisible();
 });
 
 test('exploded Earth interaction can disassemble and reassemble',async({page})=>{

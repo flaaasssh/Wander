@@ -9,10 +9,17 @@ const surfaceUrl=`${earthAssets}/blue-marble.jpg`;
 const normalUrl=`${earthAssets}/earth_normal_2048.jpg`;
 const roughnessUrl=`${earthAssets}/surface-roughness.jpg`;
 
-export default function ExplodedEarth({expanded=false,rotation,paused=false}:{expanded?:boolean;rotation?:React.RefObject<number>;paused?:boolean}){
+type Location = {lat:number;lon:number};
+type ProjectedLocation = {x:number;y:number;visible:boolean};
+
+export default function ExplodedEarth({expanded=false,location,onProject,paused=false}:{
+ expanded?:boolean;location?:Location;onProject:(point:ProjectedLocation)=>void;paused?:boolean;
+}){
  const host=useRef<HTMLDivElement>(null);
  const manual=useRef(expanded);
  const pausedRef=useRef(paused);
+ const locationRef=useRef(location);
+ useEffect(()=>{locationRef.current=location},[location]);
  const [unsupported,setUnsupported]=useState(false);
  useEffect(()=>{manual.current=expanded},[expanded]);
  useEffect(()=>{pausedRef.current=paused},[paused]);
@@ -147,6 +154,10 @@ export default function ExplodedEarth({expanded=false,rotation,paused=false}:{ex
      new T.Vector3(.49,.02,.30),
      new T.Vector3(-.20,-.79,-.2)
     ];
+    const marker=new T.Vector3();
+    const radians=Math.PI/180;
+    let lastLocation:Location|undefined;
+    let angle=2.97;
     let split=0;
     let elapsed=0, lastFrame=0;
     let isVisible=true;
@@ -159,16 +170,22 @@ export default function ExplodedEarth({expanded=false,rotation,paused=false}:{ex
      const dt=Math.min(now-(lastFrame||now),50);
      lastFrame=now;
      if(!isVisible || document.hidden)return;
-     const progress=rotation?.current??0;
-     if(!reducedMotion.matches && !manual.current && !pausedRef.current) elapsed+=dt;
-     // Start on the Indian Ocean, close to the locations featured in Discover.
-     const angle=2.97+(reducedMotion.matches?0:progress*Math.PI*2+elapsed*.000035);
+     const featured=locationRef.current;
+     const still=reducedMotion.matches;
+     if(!still && !manual.current && !pausedRef.current) elapsed+=dt;
+     const facing=featured ? -Math.PI/2-featured.lon*radians : 2.97;
+     const orbit=still?0:Math.sin(elapsed*.00048)*.68;
+     const difference=facing+orbit-angle;
+     const turn=Math.atan2(Math.sin(difference),Math.cos(difference));
+     if(still || Math.abs(turn)<.0001) angle+=turn;
+     else if(!pausedRef.current) angle+=turn*Math.min(1,dt*.004);
      const targetSplit=Number(manual.current);
      const remaining=targetSplit-split;
      const nextSplit=reducedMotion.matches||Math.abs(remaining)<.001
       ?targetSplit
       :split+remaining*.1;
-     if(!needsRender&&angle===world.rotation.y&&nextSplit===split)return;
+     if(!needsRender&&angle===world.rotation.y&&nextSplit===split&&featured===lastLocation)return;
+     lastLocation=featured;
 
      split=nextSplit;
      world.rotation.y=angle;
@@ -183,6 +200,15 @@ export default function ExplodedEarth({expanded=false,rotation,paused=false}:{ex
      shell.material.uniforms.strength.value=.8*(1-split*.8);
      rings.forEach(ring=>ring.scale.setScalar(1+split*.12));
      renderer!.render(scene,camera);
+     if(featured){
+      const latitude=featured.lat*radians;
+      const longitude=featured.lon*radians;
+      marker.set(Math.cos(latitude)*Math.cos(longitude),Math.sin(latitude),-Math.cos(latitude)*Math.sin(longitude));
+      marker.applyMatrix4(world.matrixWorld);
+      const visible=split<.015 && marker.dot(camera.position)>marker.lengthSq();
+      marker.project(camera);
+      onProject({x:(marker.x+1)/2,y:(1-marker.y)/2,visible});
+     }
      needsRender=false;
     };
     const resize=()=>{
@@ -217,7 +243,7 @@ export default function ExplodedEarth({expanded=false,rotation,paused=false}:{ex
    }
   })();
   return()=>{disposed=true;cancelAnimationFrame(raf);cleanup()};
- },[rotation]);
+ },[onProject]);
  return <div ref={host} style={{position:'relative',width:'100%',height:'100%',overflow:'hidden'}}>
   {unsupported?<div role="img" aria-label="Earth globe illustration" style={{position:'absolute',left:'50%',top:'50%',height:'60%',aspectRatio:'1',transform:'translate(-50%,-50%)',borderRadius:'50%',backgroundImage:`url(${surfaceUrl})`,backgroundSize:'auto 115%',backgroundPosition:'center',boxShadow:'inset -30px -12px 55px #07121cd9,0 0 45px #449fc155'}}/>:null}
  </div>;
