@@ -1,21 +1,30 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {router} from 'expo-router';
-import ExplodedEarth from './ExplodedEarth';
-
-const branches = [
- {title:'Explore map', description:'Find places worth the journey', route:'/map', side:'right', level:'upper'},
- {title:'Creators', description:'Discover places through people', route:'/creators', side:'left', level:'upper'},
- {title:'Save discoveries', description:'Keep what inspires you', route:'/inbox', side:'right', level:'lower'},
- {title:'My trips', description:'Make the world your own', route:'/trips', side:'left', level:'lower'},
-] as const;
+import ExplodedEarth from './ExplodedEarth.web';
+import {people} from './data';
+import {images} from './media';
+import {useWander} from './store';
 
 export default function WorldPortal(){
  const section = useRef<HTMLElement>(null);
  const panel = useRef<HTMLDivElement>(null);
  const rotation = useRef(0);
  const scrollToProgress = useRef<(progress:number)=>void>(()=>{});
- const [active, setActive] = useState(-1);
+ const [scene, setScene] = useState(0);
+ const [paused, setPaused] = useState(false);
  const [expanded, setExpanded] = useState(false);
+ const {places, recs} = useWander();
+ const stories = useMemo(()=>places.flatMap((place,index)=>{
+  const recommenders = people.filter(person=>person.id!=='me' && recs.some(rec=>
+   rec.placeId===place.id && rec.personId===person.id && !rec.sponsored));
+  if(!recommenders.length || !images[place.id]) return [];
+  const person = recommenders[index % recommenders.length];
+  const photo = new URL(images[place.id]);
+  photo.searchParams.set('w','320');
+  return [{place, person, photo:photo.href}];
+ }),[places,recs]);
+ const sceneCount = Math.max(1, stories.length-1);
+ const visible = stories.slice(scene,scene+2);
 
  useEffect(()=>{
   const track = section.current;
@@ -32,11 +41,11 @@ export default function WorldPortal(){
   const update = () => {
    const {passed, distance} = measure();
    rotation.current = Math.max(0, Math.min(1, passed/distance));
-   setActive(Math.min(branches.length-1, Math.floor(rotation.current*5)-1));
+   setScene(Math.min(sceneCount-1, Math.floor(rotation.current*sceneCount)));
   };
-  scrollToProgress.current = progress => {
+  scrollToProgress.current = next => {
    const {passed, distance} = measure();
-   scroller.scrollBy({top:distance*progress-passed, behavior:motion.matches?'instant':'smooth'});
+   scroller.scrollBy({top:distance*next-passed, behavior:motion.matches?'instant':'smooth'});
   };
   const resize = () => {
    track.style.setProperty('--gx-viewport', `${root?.clientHeight ?? window.innerHeight}px`);
@@ -52,48 +61,42 @@ export default function WorldPortal(){
    window.removeEventListener('resize', resize);
    observer.disconnect();
   };
- },[]);
+ },[sceneCount]);
 
- const branch = branches[active];
  return <>
   <style>{`
-   .gx{height:calc(var(--gx-viewport,100svh) * 2.4);position:relative;color:#f3f3ed;font-family:Arial,Helvetica,sans-serif}
-   .gx-panel{position:sticky;top:0;height:var(--gx-viewport,100svh);overflow:hidden;isolation:isolate;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 48%,#142634,#090d12 65%,#06080b)}
+   .gx{height:calc(var(--gx-viewport,100svh) * 2.15);position:relative;color:#f3f3ed;font-family:Arial,Helvetica,sans-serif}
+   .gx-panel{position:sticky;top:0;height:var(--gx-viewport,100svh);overflow:hidden;isolation:isolate;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 49%,#17364a,#0a131d 61%,#06080d);border-radius:14px}
    .gx-top{z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(14px,4vw,55px) 0}
    .gx-brand{font-size:19px;letter-spacing:.2em;font-weight:750}
-   .gx-brand span,.gx-branch span{color:#e8bfa1}
+   .gx-brand span{color:#e8bfa1}
    .gx-topnav{display:flex;gap:clamp(8px,2vw,30px)}
    .gx button{cursor:pointer}
-   .gx button:focus-visible{outline:2px solid #f4d1b5;outline-offset:4px}
-   .gx-topnav button,.gx-control button{padding:9px 0;border:0;background:none;color:#ced9dc;font-size:11px;letter-spacing:.08em}
-   .gx-stage{position:relative;container-type:size;flex:1;min-height:0;max-height:min(65svh,105vw);width:100%;margin:auto 0}
+   .gx button:focus-visible,.gx a:focus-visible{outline:2px solid #f4d1b5;outline-offset:4px}
+   .gx-topnav button,.gx-control button{padding:9px 0;border:0;background:none;color:#e0e9eb;font-size:12px}
+   .gx-stage{position:relative;flex:1;min-height:0;max-height:min(71svh,114vw);width:100%;margin:auto 0}
    .gx-real-earth{position:absolute;inset:0}
-   .gx-lines{position:absolute;top:50%;left:50%;width:100cqh;height:100cqh;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
-   .gx-lines path{fill:none;stroke:#efbb98;stroke-width:1.4;vector-effect:non-scaling-stroke;animation:gx-draw .55s ease-out backwards}
-   .gx-lines circle{fill:#ffe1c8;filter:drop-shadow(0 0 4px #efbb98)}
-   .gx-lines-mobile{display:none}
-   .gx-branch{position:absolute;z-index:2;left:calc(50% + 39cqh);top:calc(50% - 24cqh);max-width:calc(50% - 39cqh - 6px);width:max-content;transform:translateY(-50%);text-align:left;border:0;background:none;color:#faf4ea;padding:8px;animation:gx-reveal .4s .12s ease-out both}
-   .gx-branch[data-side=left]{left:auto;right:calc(50% + 39cqh);text-align:right}
-   .gx-branch[data-level=lower]{top:calc(50% + 24cqh)}
-   .gx-branch strong{display:block;font:400 clamp(17px,2.3vw,34px)/1.05 Georgia,serif}
-   .gx-branch small{display:block;margin-top:6px;font-size:11px;line-height:1.35;color:#b8cbd3}
-   .gx-branch:hover strong,.gx-topnav button:hover,.gx-control button:hover{color:#f4c7a8}
-   .gx-intro{text-align:center;padding:0 12px 13px}
+   .gx-story{position:absolute;z-index:2;left:clamp(5%,calc(50% - 315px),26%);top:15%;width:clamp(120px,23%,194px);display:grid;justify-items:center;gap:5px;text-align:center;animation:gx-rise .5s ease-out both}
+   .gx-story:nth-of-type(even){left:auto;right:clamp(5%,calc(50% - 315px),26%);top:auto;bottom:8%}
+   .gx-photo{width:clamp(64px,10vw,116px);aspect-ratio:1;padding:0;border:2px solid #e8c7ac;border-radius:50%;overflow:hidden;background:#22475b;box-shadow:0 0 0 5px #d0e7f522,0 7px 25px #000a}
+   .gx-photo img{width:100%;height:100%;object-fit:cover;display:block}
+   .gx-story strong{color:#fff;font-size:clamp(12px,1.5vw,16px);line-height:1.2}
+   .gx-caption{padding:6px 8px;display:grid;gap:3px;border-radius:8px;background:#081019ed}
+   .gx-story a{font-size:11px;color:#ecd2bd;text-underline-offset:2px}
+   .gx-intro{text-align:center;padding:0 12px 14px}
    .gx-intro h1{font:400 clamp(28px,5vw,67px)/1.02 Georgia,serif;letter-spacing:-.045em;margin:0 0 5px}
+   .gx-intro p{color:#bacbd4;font-size:11px;margin:4px 0}
    .gx-control{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px}
-   .gx-control button{min-height:36px}
-   .gx-control button:first-child{color:#f4c7a8}
-   @keyframes gx-draw{from{stroke-dasharray:1 1;stroke-dashoffset:1}to{stroke-dasharray:1 1;stroke-dashoffset:0}}
-   @keyframes gx-reveal{from{opacity:0}to{opacity:1}}
-   @media(max-width:920px){
-    .gx-lines-desktop{display:none}
-    .gx-lines-mobile{display:block}
-    .gx-branch,.gx-branch[data-side=left]{left:50%;right:auto;top:calc(50% + 38cqh);transform:translateX(-50%);max-width:92%;text-align:center;padding:3px 8px}
-    .gx-branch[data-level=lower]{top:calc(50% + 38cqh)}
-    .gx-branch small{margin-top:3px}
+   .gx-control button{min-height:40px}
+   .gx-control button:first-child,.gx button:hover{color:#f4c7a8}
+   @keyframes gx-rise{from{opacity:0;translate:0 12px;scale:.88}to{opacity:1;translate:0 0;scale:1}}
+   @media(max-width:600px){
+    .gx-story{left:2%;top:8%;width:38%}
+    .gx-story:nth-of-type(even){right:2%;bottom:1%}
+    .gx-brand{font-size:15px}
+    .gx-topnav button{font-size:11px}
    }
-   @media(max-width:420px){.gx-topnav button{font-size:10px;letter-spacing:0}.gx-brand{font-size:15px}}
-   @media(prefers-reduced-motion:reduce){.gx-lines path,.gx-branch{animation:none}}
+   @media(prefers-reduced-motion:reduce){.gx-story{animation:none}.gx-spin{display:none}}
   `}</style>
   <section className="gx" ref={section} aria-label="WANDER globe introduction">
    <div className="gx-panel" ref={panel}>
@@ -105,36 +108,31 @@ export default function WorldPortal(){
       <button type="button" onClick={()=>router.push('/mine')}>My Wander</button>
      </nav>
     </header>
-
     <div className="gx-stage" aria-label="3D Earth globe">
-     <div className="gx-real-earth"><ExplodedEarth expanded={expanded} rotation={rotation}/></div>
-     {branch && (()=>{
-      const x = branch.side === 'right' ? 1 : -1;
-      const y = branch.level === 'lower' ? 1 : -1;
-      return <React.Fragment key={branch.route}>
-       <svg className="gx-lines gx-lines-desktop" viewBox="-50 -50 100 100" aria-hidden="true">
-        <path d={`M ${x*22} ${y*12} L ${x*32} ${y*24} H ${x*39}`} pathLength="1"/>
-        <circle cx={x*22} cy={y*12} r=".55"/>
-       </svg>
-       <svg className="gx-lines gx-lines-mobile" viewBox="-50 -50 100 100" aria-hidden="true">
-        <path d={`M ${x*15} 20 L ${x*19} 31 H 0 V 38`} pathLength="1"/>
-        <circle cx={x*15} cy="20" r=".55"/>
-       </svg>
-       <button className="gx-branch" data-side={branch.side} data-level={branch.level}
-        type="button" aria-label={branch.title} onClick={()=>router.push(branch.route)}>
-        <strong>{branch.title} <span aria-hidden="true">↗</span></strong>
-        <small>{branch.description}</small>
-       </button>
-      </React.Fragment>;
-     })()}
+     <div className="gx-real-earth"><ExplodedEarth expanded={expanded} rotation={rotation} paused={paused}/></div>
+     {!expanded && visible.map(({place,person,photo})=><article key={place.id} className="gx-story">
+      <button type="button" className="gx-photo" aria-label={`Open ${place.name}`}
+       onClick={()=>router.push({pathname:'/place/[id]',params:{id:place.id}})}>
+       <img src={photo} alt="" width="116" height="116"/>
+      </button>
+      <div className="gx-caption">
+       <strong>{place.name}</strong>
+       <a href={`${process.env.EXPO_BASE_URL??''}/creator/${person.id}`} onClick={event=>{
+        if(event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        router.push({pathname:'/creator/[id]',params:{id:person.id}});
+       }}>{person.name}</a>
+      </div>
+     </article>)}
     </div>
-
     <div className="gx-intro">
      <h1>There is more out there.</h1>
+     {visible.length>0 && !expanded && <p>Illustrative photos · {visible.map(({place})=>place.destination).filter((name,i,names)=>names.indexOf(name)===i).join(' / ')}</p>}
      <div className="gx-control">
-      <button type="button" onClick={()=>active===3?router.push('/discover'):scrollToProgress.current((active+2)/5+.07)}>
-       {active<0?'Scroll to explore ↓':active===3?'Continue to Discover ↗':'Next branch ↓'}
+      <button type="button" onClick={()=>scene===sceneCount-1?router.push('/discover'):scrollToProgress.current((scene+1.25)/sceneCount)}>
+       {scene===sceneCount-1?'Continue to Discover':'Next recommendations'}
       </button>
+      <button className="gx-spin" type="button" onClick={()=>setPaused(value=>!value)}>{paused?'Resume rotation':'Pause rotation'}</button>
       <button type="button" aria-pressed={expanded} onClick={()=>setExpanded(value=>!value)}>
        {expanded?'Reassemble the world':'Explore the world within'}
       </button>
