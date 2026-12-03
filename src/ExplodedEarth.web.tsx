@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import type * as Three from 'three';
+import GlobeFallback from './GlobeFallback.web';
 import {createContinentPieces} from './continentPieces.web';
 
 // NASA Goddard Blue Marble Next Generation, July 2004.
@@ -218,13 +219,16 @@ export default function ExplodedEarth({expanded=false,location,onProject,rotatio
      renderer?.dispose();
      if(renderer?.domElement.parentNode===target)target.removeChild(renderer.domElement);
     };
-   }catch(e){
+   }catch{
+    renderer?.domElement.remove();
+    renderer?.dispose();
     if(!disposed)setUnsupported(true);
    }
   })();
   return()=>{disposed=true;cancelAnimationFrame(raf);cleanup()};
  },[onProject,rotation]);
  return <div ref={host} role="img" aria-label={expanded?"Earth separated into North America, South America, Europe, Africa, Asia, Oceania and Antarctica":"3D Earth globe"} style={{position:'relative',width:'100%',height:'100%',overflow:'hidden'}}>
-  {unsupported?<div role="img" aria-label="Earth globe illustration" style={{position:'absolute',left:'50%',top:'50%',height:'60%',aspectRatio:'1',transform:'translate(-50%,-50%)',borderRadius:'50%',backgroundImage:`url(${surfaceUrl})`,backgroundSize:'auto 115%',backgroundPosition:'center',boxShadow:'inset -30px -12px 55px #07121cd9,0 0 45px #449fc155'}}/>:null}
+  {unsupported && <GlobeFallback expanded={expanded} surfaceUrl={surfaceUrl} location={location}
+   rotation={rotation} onProject={onProject}/>}
  </div>;
 }

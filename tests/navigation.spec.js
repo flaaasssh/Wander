@@ -165,3 +165,23 @@ test('three-dimensional globe canvas mounts and exploded Earth control remains u
  await page.getByRole('button',{name:'Explore the world within'}).click();
  await expect(page.getByRole('button',{name:'Reassemble the world'})).toHaveAttribute('aria-pressed','true');
 });
+
+test('the globe connects discoveries and separates into seven continents without WebGL',async({page})=>{
+ await page.addInitScript(()=>{
+  const getContext=HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext=function(type,...args){
+   return type.startsWith('webgl')?null:getContext.call(this,type,...args);
+  };
+ });
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/');
+ const portal=page.getByRole('region',{name:'WANDER globe introduction'});
+ const connector=portal.locator('.gx-connector');
+ await expect(connector).toBeVisible();
+ await expect(connector.locator('line')).toHaveAttribute('x2',/^[1-9]/);
+ await portal.getByRole('button',{name:'Explore the world within'}).click();
+ await expect(portal.locator('.gx-fallback-piece')).toHaveCount(7);
+ await expect(portal.getByText('Antarctica',{exact:true})).toBeVisible();
+ await portal.getByRole('button',{name:'Reassemble the world'}).click();
+ await expect(connector).toBeVisible();
+});
