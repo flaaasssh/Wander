@@ -149,13 +149,8 @@ test('exploded Earth interaction can disassemble and reassemble',async({page})=>
  await expect(trigger).toBeVisible();
  await trigger.click();
  await expect(page.getByRole('button',{name:'Reassemble the world'})).toHaveAttribute('aria-pressed','true');
- const continents=page.getByRole('navigation',{name:'Explore by continent'});
- await expect(continents.getByRole('button')).toHaveCount(7);
- await continents.getByRole('button',{name:'Oceania',exact:true}).click();
- await expect(continents.getByRole('button',{name:'Oceania',exact:true})).toHaveAttribute('aria-pressed','true');
- const places=page.getByRole('group',{name:'Featured places in Oceania'});
- await expect(places.getByRole('button',{name:/Milford Sound/})).toBeVisible();
- await expect(places.getByRole('button',{name:/Mount Fuji/})).toHaveCount(0);
+ await expect(page.getByRole('img',{name:/Earth separated into North America/})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Seven continents'})).toBeVisible();
  await page.getByRole('button',{name:'Reassemble the world'}).click();
  await expect(trigger).toHaveAttribute('aria-pressed','false');
 });

@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import type * as Three from 'three';
+import {createContinentPieces} from './continentPieces.web';
 
 // NASA Goddard Blue Marble Next Generation, July 2004.
 // https://svs.gsfc.nasa.gov/12564/
@@ -54,6 +55,11 @@ export default function ExplodedEarth({expanded=false,location,onProject,rotatio
      color:0xb9d5dc,roughness:1,metalness:0,specularIntensity:.47,
      emissive:0x0b2341,emissiveIntensity:.16,side:T.DoubleSide
     });
+    const geometry=new T.SphereGeometry(1,144,96);
+    const surface=new T.Mesh(geometry,earthMaterial);
+    world.add(surface);
+    const continents=createContinentPieces(T,geometry,earthMaterial);
+    continents.forEach(({mesh,label})=>scene.add(mesh,label));
     const loader=new T.TextureLoader();
     const loadMap=(url:string, key:'map'|'normalMap'|'roughnessMap')=>loader.load(url,texture=>{
      if(disposed)return;
@@ -64,43 +70,15 @@ export default function ExplodedEarth({expanded=false,location,onProject,rotatio
      }
      earthMaterial[key]=texture;
      earthMaterial.needsUpdate=true;
+     continents.forEach(({mesh})=>{
+      mesh.material.color.copy(earthMaterial.color);
+      mesh.material[key]=texture;
+      mesh.material.needsUpdate=true;
+     });
      needsRender=true;
     });
     earthMaterial.normalScale.set(.54,.54);
     const textures=[loadMap(surfaceUrl,'map'),loadMap(normalUrl,'normalMap'),loadMap(roughnessUrl,'roughnessMap')];
-    const bandStarts=[0,Math.PI*.325,Math.PI*.675];
-    const bandEnds=[Math.PI*.325,Math.PI*.675,Math.PI];
-    const segments=bandStarts.map((theta,i)=>{
-     const group=new T.Group();world.add(group);
-     const bandHeight=bandEnds[i]-theta;
-     const geometry=new T.SphereGeometry(1,192,64,0,Math.PI*2,theta,bandHeight);
-     // SphereGeometry gives each band a full-height UV range. Sample only its latitude span.
-     const uv=geometry.attributes.uv;
-     for(let vertex=0;vertex<uv.count;vertex++){
-      const latitude=theta+(1-uv.getY(vertex))*bandHeight;
-      uv.setY(vertex,1-latitude/Math.PI);
-     }
-     const surface=new T.Mesh(geometry,earthMaterial);
-     group.add(surface);
-     // Subtle machined edges reveal the real curved wall while separated.
-     const lipMat=new T.MeshStandardMaterial({color:0x8099a3,metalness:.72,roughness:.35,side:T.DoubleSide,transparent:true,opacity:.8});
-     if(i>0){
-      const r=Math.sin(theta)*.995,y=Math.cos(theta)*.995;
-      const lip=new T.Mesh(new T.TorusGeometry(r,.008,7,120),lipMat);
-      lip.position.y=y;lip.rotation.x=Math.PI/2;group.add(lip);
-     }
-     if(i<2){
-      const r=Math.sin(bandEnds[i])*.995,y=Math.cos(bandEnds[i])*.995;
-      const lip=new T.Mesh(new T.TorusGeometry(r,.008,7,120),lipMat);
-      lip.position.y=y;lip.rotation.x=Math.PI/2;group.add(lip);
-     }
-     return group;
-    });
-    const core=new T.Mesh(new T.SphereGeometry(.44,56,40),new T.MeshPhysicalMaterial({
-     color:0xe8ad7c,metalness:.56,roughness:.2,emissive:0x9c4322,emissiveIntensity:.65,
-     clearcoat:1,clearcoatRoughness:.1
-    }));
-    world.add(core);
     const shell=new T.Mesh(new T.SphereGeometry(1.035,96,64),new T.ShaderMaterial({
      uniforms:{strength:{value:.67}},
      transparent:true,depthWrite:false,side:T.FrontSide,
@@ -147,11 +125,9 @@ export default function ExplodedEarth({expanded=false,location,onProject,rotatio
     }));
     scene.add(stars);
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const targets=[
-     new T.Vector3(-.20,.75,.34),
-     new T.Vector3(.49,.02,.30),
-     new T.Vector3(-.20,-.79,-.2)
-    ];
+    const piecePosition=new T.Vector3();
+    const sphereStart=new T.Quaternion();
+    const globeTilt=new T.Euler();
     const marker=new T.Vector3();
     const radians=Math.PI/180;
     let lastLocation:Location|undefined;
@@ -176,16 +152,32 @@ export default function ExplodedEarth({expanded=false,location,onProject,rotatio
 
      split=nextSplit;
      world.rotation.y=angle;
-     segments.forEach((group,i)=>{
-      group.children.slice(1).forEach(lip=>{lip.visible=split>.015});
-      group.position.copy(targets[i]).multiplyScalar(split);
-      group.rotation.z=(i-1)*.13*split;
-      group.rotation.x=(1-i)*.13*split;
+     surface.visible=split<.18;
+     shell.visible=split<.18;
+     const columns=camera.aspect<1.15?2:4;
+     const rows=Math.ceil(continents.length/columns);
+     const halfHeight=camera.position.z*Math.tan(T.MathUtils.degToRad(camera.fov/2));
+     const cellHeight=halfHeight*1.86/rows;
+     const cellWidth=halfHeight*camera.aspect*1.92/columns;
+     const unit=Math.min(cellWidth,cellHeight);
+     sphereStart.setFromEuler(globeTilt.set(0,angle,.18));
+     continents.forEach(({mesh,label,orientation,size},index)=>{
+      const row=Math.floor(index/columns);
+      const items=Math.min(columns,continents.length-row*columns);
+      const col=index%columns;
+      const x=(col-(items-1)/2)*cellWidth;
+      const y=((rows-1)/2-row)*cellHeight;
+      piecePosition.set(x,y+.11*unit,-.65);
+      mesh.visible=split>.015;
+      mesh.position.copy(piecePosition).multiplyScalar(split);
+      mesh.quaternion.copy(sphereStart).slerp(orientation,split);
+      mesh.scale.setScalar(T.MathUtils.lerp(1,unit*size,split));
+      label.visible=split>.55;
+      label.material.opacity=Math.max(0,(split-.55)/.45);
+      label.position.set(x,y-cellHeight*.34,.1);
+      label.scale.set(unit*.94,unit*.176,1);
      });
-     core.scale.setScalar(.05+split*.95);
-     world.scale.setScalar(1-split*.18);
-     shell.material.uniforms.strength.value=.8*(1-split*.8);
-     rings.forEach(ring=>ring.scale.setScalar(1+split*.12));
+     rings.forEach(ring=>{ring.visible=split<.18});
      renderer!.render(scene,camera);
      if(featured){
       const latitude=featured.lat*radians;
@@ -214,6 +206,7 @@ export default function ExplodedEarth({expanded=false,location,onProject,rotatio
      observer?.disconnect();
      visibility.disconnect();
      textures.forEach(texture=>texture.dispose());
+     continents.forEach(piece=>piece.textures.forEach(texture=>texture.dispose()));
      scene.traverse(o=>{
       const m=o as Three.Mesh;
       if(m.geometry)m.geometry.dispose();
@@ -231,7 +224,7 @@ export default function ExplodedEarth({expanded=false,location,onProject,rotatio
   })();
   return()=>{disposed=true;cancelAnimationFrame(raf);cleanup()};
  },[onProject,rotation]);
- return <div ref={host} style={{position:'relative',width:'100%',height:'100%',overflow:'hidden'}}>
+ return <div ref={host} role="img" aria-label={expanded?"Earth separated into North America, South America, Europe, Africa, Asia, Oceania and Antarctica":"3D Earth globe"} style={{position:'relative',width:'100%',height:'100%',overflow:'hidden'}}>
   {unsupported?<div role="img" aria-label="Earth globe illustration" style={{position:'absolute',left:'50%',top:'50%',height:'60%',aspectRatio:'1',transform:'translate(-50%,-50%)',borderRadius:'50%',backgroundImage:`url(${surfaceUrl})`,backgroundSize:'auto 115%',backgroundPosition:'center',boxShadow:'inset -30px -12px 55px #07121cd9,0 0 45px #449fc155'}}/>:null}
  </div>;
 }

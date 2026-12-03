@@ -10,31 +10,28 @@ const fullTurn=2*Math.PI;
 const rotationDuration=36000;
 const facing=(longitude:number)=>-Math.PI/2-longitude*degreesToRadians;
 const thailand=places.find(place=>place.id==='fisher')!;
-const continents=['Africa','Antarctica','Asia','Europe','North America','Oceania','South America'] as const;
-type Continent=(typeof continents)[number];
 const stories=[
- {continent:'Asia' as const,place:{...thailand,destination:'Koh Samui, Thailand'},person:people[0],photo:images.fisher},
- {continent:'Asia' as const,place:{name:'Mount Fuji',destination:'Japan',lat:35.36,lon:138.73},photo:images.japan},
- {continent:'Oceania' as const,place:{name:'Milford Sound',destination:'New Zealand',lat:-44.6483,lon:167.9058},photo:images.forest},
- {continent:'Oceania' as const,place:{name:'Suva',destination:'Fiji',lat:-18.1416,lon:178.4419},photo:images.local},
- {continent:'Oceania' as const,place:{name:'Bora Bora',destination:'French Polynesia',lat:-16.5004,lon:-151.7415},photo:images.hero},
- {continent:'North America' as const,place:{name:'Grand Canyon South Rim',destination:'United States',lat:36.0619,lon:-112.1077},photo:images.sunset},
- {continent:'South America' as const,place:{name:'Santa Cruz Island',destination:'Galápagos, Ecuador',lat:-0.6394,lon:-90.3661},photo:images.hidden},
- {continent:'North America' as const,place:{name:'Willemstad',destination:'Curaçao',lat:12.1084,lon:-68.9335},photo:images.old},
- {continent:'South America' as const,place:{name:'Christ the Redeemer',destination:'Brazil',lat:-22.9519,lon:-43.2105},photo:images.canopy},
- {continent:'Europe' as const,place:{name:'Ponta Delgada',destination:'Azores, Portugal',lat:37.7395,lon:-25.6687},photo:images.forest},
- {continent:'Europe' as const,place:{name:'Eiffel Tower',destination:'France',lat:48.8582,lon:2.2945},photo:images.paris},
- {continent:'Africa' as const,place:{name:'Table Mountain',destination:'South Africa',lat:-33.9628,lon:18.4098},photo:images.coast},
- {continent:'Africa' as const,place:{name:'Zanzibar',destination:'Tanzania',lat:-6.1659,lon:39.2026},photo:images.thailand},
- {continent:'Africa' as const,place:{name:'La Digue',destination:'Seychelles',lat:-4.3554,lon:55.8353},photo:images.coast},
- {continent:'Asia' as const,place:{name:'Hulhulé',destination:'Maldives',lat:4.1833,lon:73.5333},photo:images.silver},
+ {place:{...thailand,destination:'Koh Samui, Thailand'},person:people[0],photo:images.fisher},
+ {place:{name:'Mount Fuji',destination:'Japan',lat:35.36,lon:138.73},photo:images.japan},
+ {place:{name:'Milford Sound',destination:'New Zealand',lat:-44.6483,lon:167.9058},photo:images.forest},
+ {place:{name:'Suva',destination:'Fiji',lat:-18.1416,lon:178.4419},photo:images.local},
+ {place:{name:'Bora Bora',destination:'French Polynesia',lat:-16.5004,lon:-151.7415},photo:images.hero},
+ {place:{name:'Grand Canyon South Rim',destination:'United States',lat:36.0619,lon:-112.1077},photo:images.sunset},
+ {place:{name:'Santa Cruz Island',destination:'Galápagos, Ecuador',lat:-0.6394,lon:-90.3661},photo:images.hidden},
+ {place:{name:'Willemstad',destination:'Curaçao',lat:12.1084,lon:-68.9335},photo:images.old},
+ {place:{name:'Christ the Redeemer',destination:'Brazil',lat:-22.9519,lon:-43.2105},photo:images.canopy},
+ {place:{name:'Ponta Delgada',destination:'Azores, Portugal',lat:37.7395,lon:-25.6687},photo:images.forest},
+ {place:{name:'Eiffel Tower',destination:'France',lat:48.8582,lon:2.2945},photo:images.paris},
+ {place:{name:'Table Mountain',destination:'South Africa',lat:-33.9628,lon:18.4098},photo:images.coast},
+ {place:{name:'Zanzibar',destination:'Tanzania',lat:-6.1659,lon:39.2026},photo:images.thailand},
+ {place:{name:'La Digue',destination:'Seychelles',lat:-4.3554,lon:55.8353},photo:images.coast},
+ {place:{name:'Hulhulé',destination:'Maldives',lat:4.1833,lon:73.5333},photo:images.silver},
 ].map(story=>{
  const photo=new URL(story.photo);
  photo.searchParams.set('w','320');
  return {...story,photo:photo.href,angle:facing(story.place.lon)};
 });
 
-const antarcticPeninsula={name:'Antarctic Peninsula',destination:'Antarctica',lat:-64.8,lon:-62.8};
 type DiscoveryPlace={name:string;destination:string;lat:number;lon:number;id?:string};
 
 function openPlace(place:DiscoveryPlace){
@@ -52,24 +49,10 @@ export default function WorldPortal(){
  const [scene, setScene] = useState({index:0, side:"left"});
  const [paused, setPaused] = useState(false);
  const [expanded, setExpanded] = useState(false);
- const [continent, setContinent] = useState<Continent>("Asia");
  const [scrolled, setScrolled] = useState(false);
  const rotation=useRef(stories[0].angle);
  const featured=useRef(0);
  const story=stories[scene.index];
- const continentPlaces=continent==='Antarctica'
-  ? [antarcticPeninsula]
-  : stories.filter(item=>item.continent===continent).map(item=>item.place);
- const exploreContinent=(next:Continent)=>{
-  const place=next==='Antarctica'?antarcticPeninsula:stories.find(item=>item.continent===next)?.place;
-  if(place) rotation.current=facing(place.lon);
-  setContinent(next);
- };
- const toggleExplore=()=>{
-  if(expanded) rotation.current=stories[featured.current].angle;
-  else setContinent(story.continent);
-  setExpanded(!expanded);
- };
  const showStory=(index:number)=>setScene(previous=>({index,side:previous.side==="left"?"right":"left"}));
  const nextStory=()=>{
   const next=(featured.current+1)%stories.length;
@@ -184,10 +167,6 @@ export default function WorldPortal(){
    .gx-intro{text-align:center;padding:0 12px 14px}
    .gx-intro h1{font:400 clamp(28px,5vw,67px)/1.02 Georgia,serif;letter-spacing:-.045em;margin:0 0 5px}
    .gx-intro p{color:#bacbd4;font-size:11px;margin:4px 0}
-   .gx-continents,.gx-continent-places{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px auto;max-width:640px}
-   .gx-continents button,.gx-continent-places button{min-height:32px;padding:4px 9px;border:1px solid #abc1ca55;border-radius:16px;background:#0b1b26;color:#e0e9eb;font-size:12px}
-   .gx-continents button[aria-pressed="true"]{background:#f4c7a8;color:#13232d;border-color:#f4c7a8}
-   .gx-continent-places button{border-color:transparent;text-decoration:underline;text-underline-offset:3px}
    .gx-control{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px}
    .gx-control button{min-height:40px}
    .gx-control button:first-child,.gx button:hover{color:#f4c7a8}
@@ -209,7 +188,7 @@ export default function WorldPortal(){
       <button type="button" onClick={()=>router.push('/mine')}>My Wander</button>
      </nav>
     </header>
-    <div className="gx-stage" aria-label="3D Earth globe">
+    <div className="gx-stage">
      <div className="gx-real-earth"><ExplodedEarth expanded={expanded} location={story.place} onProject={project} rotation={rotation}/></div>
      {!expanded && story && <div className="gx-overlay" ref={overlay} inert={scrolled} aria-hidden={scrolled}>
       <svg className="gx-connector" ref={connector} aria-hidden="true">
@@ -228,23 +207,12 @@ export default function WorldPortal(){
      </div>}
     </div>
     <div className="gx-intro">
-     <h1>{expanded?continent:'There is more out there.'}</h1>
-     {expanded && <>
-      <nav className="gx-continents" aria-label="Explore by continent">
-       {continents.map(name=><button key={name} type="button" aria-pressed={continent===name}
-        onClick={()=>exploreContinent(name)}>{name}</button>)}
-      </nav>
-      <div className="gx-continent-places" role="group" aria-label={`Featured places in ${continent}`}>
-       {continentPlaces.map(place=><button key={place.name} type="button" onClick={()=>openPlace(place)}>
-        {place.name} ↗
-       </button>)}
-      </div>
-     </>}
+     <h1>{expanded?'Seven continents':'There is more out there.'}</h1>
      {story && !expanded && !scrolled && <p>Illustrative photo · {story.place.destination}</p>}
      <div className="gx-control">
       {stories.length>1 && !expanded && !scrolled && <button type="button" onClick={nextStory}>Next discovery</button>}
       {!expanded && <button className="gx-spin" type="button" onClick={()=>setPaused(value=>!value)}>{paused?'Resume animation':'Pause animation'}</button>}
-      <button type="button" aria-pressed={expanded} onClick={toggleExplore}>
+      <button type="button" aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>
        {expanded?'Reassemble the world':'Explore the world within'}
       </button>
      </div>
