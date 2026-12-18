@@ -26,11 +26,11 @@ export default function Discover(){
       <Text style={[styles.body,{maxWidth:520}]}>{s.saved.length?s.saved.length+' '+(s.saved.length===1?'place':'places')+' saved so far. Pick up where you left off.':'See a place you love? Save it here, then build a trip around it.'}</Text>
     </View>
     <View style={{flexDirection:'row',gap:10,flexWrap:'wrap'}}>
-      <Pressable accessibilityRole="button" accessibilityLabel="View my saved places" onPress={()=>router.push('/mine')} style={{backgroundColor:c.white,borderWidth:1,borderColor:c.line,borderRadius:8,paddingVertical:13,paddingHorizontal:17,minHeight:44,flexDirection:'row',alignItems:'center',gap:8}}>
+      <Pressable accessibilityRole="button" accessibilityLabel="View my saved places" onPress={()=>router.push('/mine')} style={{backgroundColor:c.surface,borderWidth:1,borderColor:c.line,borderRadius:8,paddingVertical:13,paddingHorizontal:17,minHeight:44,flexDirection:'row',alignItems:'center',gap:8}}>
         <Ionicons name="bookmark-outline" size={17} color={c.green}/><Text style={{color:c.dark,fontWeight:'700',fontSize:12}}>My saved places{mobile?'':' · '+s.saved.length}</Text>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Open my trips" onPress={()=>router.push({pathname:'/mine',params:{tab:'Trips'}})} style={{backgroundColor:c.green,borderRadius:8,paddingVertical:13,paddingHorizontal:17,minHeight:44,flexDirection:'row',alignItems:'center',gap:8}}>
-        <Ionicons name="airplane-outline" size={17} color="white"/><Text style={{color:'white',fontWeight:'700',fontSize:12}}>Plan a trip</Text>
+        <Ionicons name="airplane-outline" size={17} color={c.ink}/><Text style={{color:c.ink,fontWeight:'700',fontSize:12}}>Plan a trip</Text>
       </Pressable>
     </View>
   </View>
@@ -43,8 +43,8 @@ export default function Discover(){
     <View style={{flexDirection:mobile?'column':'row',gap:11,alignItems:'stretch'}}>
       <Pressable accessibilityRole="button" accessibilityLabel="Explore Koh Samui" onPress={()=>go('Koh Samui')} style={{flex:mobile?undefined:1.3,borderRadius:6,overflow:'hidden',minWidth:0}}>
         <Photo source={images.suitcase} height={mobile?305:450}>
-          <View style={{flex:1,justifyContent:'flex-end',padding:24,backgroundColor:'#07192465'}}>
-            <Text style={{color:'#F7DAC1',fontSize:10,letterSpacing:2,fontWeight:'700'}}>THE TRAVEL NOTES</Text>
+          <View style={{flex:1,justifyContent:'flex-end',padding:24,backgroundColor:c.scrim}}>
+            <Text style={{color:c.lime,fontSize:10,letterSpacing:2,fontWeight:'700'}}>THE TRAVEL NOTES</Text>
             <Text style={{fontSize:mobile?32:42,fontFamily:'serif',lineHeight:mobile?38:46,color:'white'}}>Pack light.\nFeel more.</Text>
             <Text style={{fontSize:12,color:'white',marginTop:8}}>Open the island edit ↗</Text>
           </View>
@@ -53,8 +53,8 @@ export default function Discover(){
       <View style={{flex:1,gap:11,minWidth:0}}>
         <Pressable accessibilityRole="button" accessibilityLabel="Explore Phuket" onPress={()=>go('Phuket')} style={{borderRadius:6,overflow:'hidden'}}>
           <Photo source={images.Phuket} height={mobile?225:220}>
-            <View style={{flex:1,justifyContent:'flex-end',padding:20,backgroundColor:'#07192455'}}>
-              <Text style={{color:'#F7DAC1',fontSize:10,letterSpacing:2,fontWeight:'700'}}>DESTINATION JOURNAL / 02</Text>
+            <View style={{flex:1,justifyContent:'flex-end',padding:20,backgroundColor:c.scrim}}>
+              <Text style={{color:c.lime,fontSize:10,letterSpacing:2,fontWeight:'700'}}>DESTINATION JOURNAL / 02</Text>
               <Text style={{fontSize:mobile?28:31,color:'white',fontFamily:'serif'}}>The Phuket edit</Text>
               <Text style={{fontSize:12,color:'white',marginTop:5}}>Streets, sun and something unexpected ↗</Text>
             </View>
@@ -62,8 +62,8 @@ export default function Discover(){
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Explore Koh Samui beach" onPress={()=>{C('Beaches');D('Koh Samui');Q('')}} style={{borderRadius:6,overflow:'hidden'}}>
           <Photo source={images['Koh Samui']} height={mobile?225:219}>
-            <View style={{flex:1,justifyContent:'flex-end',padding:20,backgroundColor:'#07192460'}}>
-              <Text style={{color:'#F7DAC1',fontSize:10,letterSpacing:2,fontWeight:'700'}}>SLOW TRAVEL / 01</Text>
+            <View style={{flex:1,justifyContent:'flex-end',padding:20,backgroundColor:c.scrim}}>
+              <Text style={{color:c.lime,fontSize:10,letterSpacing:2,fontWeight:'700'}}>SLOW TRAVEL / 01</Text>
               <Text style={{fontSize:mobile?28:31,color:'white',fontFamily:'serif'}}>A different kind of escape</Text>
               <Text style={{fontSize:12,color:'white',marginTop:5}}>Find beautiful beaches ↗</Text>
             </View>
@@ -75,7 +75,7 @@ export default function Discover(){
   <View style={{gap:15}}>
     <View style={{gap:7}}><Text style={styles.eyebrow}>DISCOVER YOUR WAY</Text><Text style={{fontFamily:'serif',fontSize:mobile?32:43,color:c.dark,letterSpacing:-.8}}>Follow the feeling.</Text></View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9,paddingVertical:5}}>
-      {moods.map(m=><Pressable key={m.title} accessibilityRole="button" accessibilityLabel={'Explore '+m.category} onPress={()=>chooseMood(m.category)} style={{width:mobile?205:245,padding:17,borderColor:cat===m.category?c.coral:c.line,borderWidth:1,borderRadius:6,backgroundColor:cat===m.category?c.sand:c.white,gap:9}}>
+      {moods.map(m=><Pressable key={m.title} accessibilityRole="button" accessibilityLabel={'Explore '+m.category} onPress={()=>chooseMood(m.category)} style={{width:mobile?205:245,padding:17,borderColor:cat===m.category?c.coral:c.line,borderWidth:1,borderRadius:6,backgroundColor:cat===m.category?c.sand:c.surface,gap:9}}>
         <Ionicons name={m.icon} size={23} color={c.green}/>
         <Text style={{color:c.dark,fontSize:15,fontWeight:'700'}}>{m.title}</Text>
         <Text style={{fontSize:12,color:c.muted}}>{m.subtitle} ↗</Text>
@@ -95,7 +95,7 @@ export default function Discover(){
   <View style={{borderRadius:12,backgroundColor:c.deep,padding:mobile?24:40,gap:18,overflow:'hidden'}}>
     <Tag label="COLLECT YOUR WORLD" dark/>
     <Text style={{color:'white',fontSize:mobile?29:39,letterSpacing:-1.3,fontWeight:'600'}}>That place you saw on Instagram? {'\n'}Don't lose it.</Text>
-    <Text style={{color:'#CEDFD7',fontSize:14,lineHeight:23,maxWidth:600}}>Bring discoveries from social links into WANDER, connect them to real locations, and build collections that are actually useful when you travel.</Text>
+    <Text style={{color:c.muted,fontSize:14,lineHeight:23,maxWidth:600}}>Bring discoveries from social links into WANDER, connect them to real locations, and build collections that are actually useful when you travel.</Text>
     <View style={{flexDirection:'row',gap:10,flexWrap:'wrap'}}><Button label="Open my Discovery Inbox ↗" onPress={()=>router.push('/inbox')}/><Button label="Meet the people behind the places" active={false} onPress={()=>router.push('/creators')}/></View>
   </View>
   <SectionTitle label="Stories worth following" sub="A little inspiration for the next place you save — find it on the map, then make it yours." action="Meet our contributors" onAction={()=>router.push('/creators')}/>
@@ -106,7 +106,7 @@ export default function Discover(){
     {title:'A table at golden hour',category:'FOOD & DRINK',description:'The kind of evening you wish would last longer.',img:images.sunset,id:'coco'}
    ].map(story=><Pressable key={story.id} accessibilityRole="button" accessibilityLabel={'Explore story '+story.title} onPress={()=>{s.visit(story.id);router.push({pathname:'/place/[id]',params:{id:story.id}})}} style={[styles.column,{flexGrow:mobile?undefined:1,flexBasis:mobile?undefined:'30%',borderRadius:12,overflow:'hidden',backgroundColor:c.deep}]}>
      <Photo source={story.img} height={350}>
-      <View style={{flex:1,justifyContent:'flex-end',backgroundColor:'#102C3C88',padding:21,gap:8}}>
+      <View style={{flex:1,justifyContent:'flex-end',backgroundColor:c.scrim,padding:21,gap:8}}>
        <Text style={{color:'#F5D1BA',fontSize:10,letterSpacing:2,fontWeight:'700'}}>{story.category}</Text>
        <Text style={{color:'white',fontSize:27,fontWeight:'600',letterSpacing:-.9,lineHeight:30}}>{story.title}</Text>
        <Text style={{color:'#E0EDE2',fontSize:13,lineHeight:20}}>{story.description}</Text>

@@ -31,10 +31,10 @@ function RealMap({destination,places,selected,mode,onSelect,count,tint}:{destina
        }
      }
      m.addSource('wander-hotspots',{type:'geojson',data:{type:'FeatureCollection',features:[]},cluster:true,clusterRadius:45,clusterMaxZoom:14,clusterProperties:{total:['+',['get','count']]}});
-     m.addLayer({id:'wander-glow',type:'circle',source:'wander-hotspots',paint:{'circle-radius':['interpolate',['linear'],['coalesce',['get','total'],['get','count'],0],0,12,1,25,5,43,15,65,30,90],'circle-color':'#B9F26E','circle-blur':0.9,'circle-opacity':['interpolate',['linear'],['coalesce',['get','total'],['get','count'],0],0,0.15,1,0.45,5,0.65,30,0.9]}});
-     m.addLayer({id:'wander-clusters',type:'circle',source:'wander-hotspots',filter:['has','point_count'],paint:{'circle-radius':17,'circle-color':'#15392F','circle-stroke-color':'#DDF2A7','circle-stroke-width':2}});
+     m.addLayer({id:'wander-glow',type:'circle',source:'wander-hotspots',paint:{'circle-radius':['interpolate',['linear'],['coalesce',['get','total'],['get','count'],0],0,12,1,25,5,43,15,65,30,90],'circle-color':'#F4C7A8','circle-blur':0.9,'circle-opacity':['interpolate',['linear'],['coalesce',['get','total'],['get','count'],0],0,0.15,1,0.45,5,0.65,30,0.9]}});
+     m.addLayer({id:'wander-clusters',type:'circle',source:'wander-hotspots',filter:['has','point_count'],paint:{'circle-radius':17,'circle-color':'#242626','circle-stroke-color':'#FBE1CB','circle-stroke-width':2}});
      m.addLayer({id:'wander-cluster-label',type:'symbol',source:'wander-hotspots',filter:['has','point_count'],layout:{'text-field':['to-string',['get','point_count']],'text-size':12},paint:{'text-color':'#ffffff'}});
-     m.addLayer({id:'wander-points',type:'circle',source:'wander-hotspots',filter:['!',['has','point_count']],paint:{'circle-radius':7,'circle-color':'#15392F','circle-stroke-color':'#DDF2A7','circle-stroke-width':2}});
+     m.addLayer({id:'wander-points',type:'circle',source:'wander-hotspots',filter:['!',['has','point_count']],paint:{'circle-radius':7,'circle-color':'#242626','circle-stroke-color':'#FBE1CB','circle-stroke-width':2}});
      m.on('click','wander-clusters',async e=>{const feature=e.features?.[0];if(!feature||feature.geometry.type!=='Point')return;const src=m.getSource('wander-hotspots') as Maplibre.GeoJSONSource;try{const zoom=await src.getClusterExpansionZoom(Number(feature.properties.cluster_id));m.easeTo({center:feature.geometry.coordinates as [number,number],zoom});}catch{}});
      m.on('click','wander-points',e=>{const id=e.features?.[0]?.properties.id;if(typeof id==='string')selectRef.current(id)});
      R(true);
@@ -58,14 +58,14 @@ function RealMap({destination,places,selected,mode,onSelect,count,tint}:{destina
     const n=count(p.id),chosen=p.id===selected;
     const el=document.createElement('button');
     el.type='button';el.title=p.name+' — '+n+' recommendations';
-    el.setAttribute('aria-label',el.title);el.textContent=String(n);const photo=images[p.id];if(photo){el.style.backgroundImage='linear-gradient(#15392F55,#15392F99),url('+JSON.stringify(photo)+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center';}
-    Object.assign(el.style,{width:chosen?'47px':'39px',height:chosen?'47px':'39px',borderRadius:'50%',backgroundColor:chosen?'#DDF2A7':'#15392F',border:'3px solid '+(chosen?'#fff':'#DDF2A7'),boxShadow:'0 4px 18px #122A2466',font:'800 14px Arial',color:chosen?'#15392F':'#fff',cursor:'pointer'});
+    el.setAttribute('aria-label',el.title);el.textContent=String(n);const photo=images[p.id];if(photo){el.style.backgroundImage='linear-gradient(#24262655,#24262699),url('+JSON.stringify(photo)+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center';}
+    Object.assign(el.style,{width:chosen?'47px':'39px',height:chosen?'47px':'39px',borderRadius:'50%',backgroundColor:chosen?'#FBE1CB':'#242626',border:'3px solid '+(chosen?'#fff':'#FBE1CB'),boxShadow:'0 4px 18px #17191A80',font:'800 14px Arial',color:chosen?'#242626':'#fff',cursor:'pointer'});
     el.addEventListener('click',()=>selectRef.current(p.id));
     markers.current.push(new M.Marker({element:el,anchor:'center'}).setLngLat([p.lon,p.lat]).addTo(m));
   });
  },[ready,places,selected,mode,count,tint]);
  useEffect(()=>{if(!ready||!selected||!map.current)return;const p=places.find(x=>x.id===selected);if(p)map.current.easeTo({center:[p.lon,p.lat],duration:400})},[selected,ready,places]);
- return <View style={{borderRadius:22,overflow:'hidden',backgroundColor:'#183E34',borderWidth:1,borderColor:'#DBE6DB'}}><div ref={el} style={{height:'min(62vh,580px)',minHeight:390,width:'100%'}} aria-label="English-first interactive map of Wander recommendations"/><View style={{position:'absolute',left:13,top:13,paddingHorizontal:12,paddingVertical:10,borderRadius:12,backgroundColor:'#173C32'}}><Text style={{fontSize:10,color:'#E5F3E2',fontWeight:'800',letterSpacing:1}}>WANDER  /  ENGLISH MAP</Text></View>{err?<Text style={{color:'white',padding:12}}>Unable to load map. Browse places below.</Text>:null}</View>;
+ return <View style={{borderRadius:22,overflow:'hidden',backgroundColor:c.sage,borderWidth:1,borderColor:c.line}}><div ref={el} style={{height:'min(62vh,580px)',minHeight:390,width:'100%'}} aria-label="English-first interactive map of Wander recommendations"/><View style={{position:'absolute',left:13,top:13,paddingHorizontal:12,paddingVertical:10,borderRadius:12,backgroundColor:c.surface}}><Text style={{fontSize:10,color:c.lime,fontWeight:'800',letterSpacing:1}}>WANDER  /  ENGLISH MAP</Text></View>{err?<Text style={{color:'white',padding:12}}>Unable to load map. Browse places below.</Text>:null}</View>;
 }
 export default function Map(){
  const s=useWander();
@@ -77,7 +77,7 @@ export default function Map(){
  const [source,F]=useState('Everyone');
  useEffect(()=>{if(requested&&center[requested]){D(requested)}},[requested]);
  useEffect(()=>{if(requestedPlace)S(requestedPlace)},[requestedPlace]);
- const tint=source==='Following'?'#65A8DB':source==='My Wander'?'#D4AF65':source==='Locals'?'#B28CD9':'#A9DF57';
+ const tint=source==='Following'?'#65A8DB':source==='My Wander'?'#D4AF65':source==='Locals'?'#B28CD9':'#E9A47D';
  const count=React.useCallback((id:string)=>new Set(s.recs.filter(r=>r.placeId===id&&!r.sponsored&&(source==='Everyone'||source==='My Wander'||(source==='Following'?s.following.includes(r.personId):people.find(p=>p.id===r.personId)?.role===(source==='Creators'?'Creator':source==='Locals'?'Local':'Traveller')))).map(r=>r.personId)).size,[s.recs,s.following,source]);
  const data=useMemo(()=>s.places.filter(p=>p.destination===destination&&(cat==='All'||p.category===cat)&&(source==='My Wander'?s.saved.includes(p.id):source==='Everyone'||count(p.id)>0)),[s.places,s.saved,destination,cat,source,count]);
  const recommenders=data.reduce((sum,p)=>sum+count(p.id),0);
@@ -87,10 +87,10 @@ export default function Map(){
  return <Screen>
   <BrandHeader eyebrow="THE WORLD, RECOMMENDED"/>
   <View style={{borderRadius:27,overflow:'hidden',backgroundColor:c.deep}}>
-   <Photo source={images[destination]||images.thailand} height={360}>
-    <View style={{flex:1,justifyContent:'flex-end',backgroundColor:'#071D1A8A',padding:28,gap:11}}>
+   <Photo source={images[destination]||images.thailand} height={285}>
+    <View style={{flex:1,justifyContent:'flex-end',backgroundColor:c.scrim,padding:20,gap:9}}>
      <Tag label="INTERACTIVE DESTINATION ATLAS" dark/>
-     <Text style={{color:'white',fontSize:43,lineHeight:48,fontWeight:'900',letterSpacing:-1.4,maxWidth:700}}>The world, recommended.</Text>
+     <Text style={{fontFamily:'serif',color:c.white,fontSize:38,lineHeight:42,letterSpacing:-1.15,maxWidth:700}}>The world, recommended.</Text>
      <Text style={{color:'#ECF2E8',fontSize:15,lineHeight:24,maxWidth:610}}>Go beyond traditional reviews. Explore beautiful places through independent contributors, save your favourites and build a map of places worth visiting.</Text>
      <View style={{flexDirection:'row',flexWrap:'wrap',gap:10,alignItems:'center',paddingTop:5}}>
       <View style={{backgroundColor:'#FFFFFF20',padding:12,borderRadius:11}}><Text style={{color:'white',fontWeight:'900'}}>{data.length} places</Text></View>
@@ -103,7 +103,7 @@ export default function Map(){
    <View style={{gap:5}}><Text style={styles.eyebrow}>EXPLORE THE ISLANDS</Text><Text style={styles.heading}>Choose your destination</Text></View>
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:9}}>{['Koh Samui','Phuket'].map(d=><Button key={d} label={d} active={destination===d} onPress={()=>{D(d);S(null);C('All')}}/>)}</View>
   </View>
-  <View style={{padding:18,backgroundColor:c.white,borderRadius:23,gap:14,borderWidth:1,borderColor:c.line}}>
+  <View style={{padding:18,backgroundColor:c.surface,borderRadius:23,gap:14,borderWidth:1,borderColor:c.line}}>
    <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:10}}>
     <Text style={styles.heading}>Your map, your perspective</Text>
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{(['Glow','Pins'] as const).map(m=><Button key={m} label={m==='Glow'?'✦ Glow view':'◎ Photo pins'} active={m===mode} onPress={()=>M(m)}/>)}</View>
@@ -130,22 +130,22 @@ export default function Map(){
      </View>
     </View>
    </View>:<View style={{padding:18,borderRadius:18,backgroundColor:c.sage,gap:5}}>
-    <Text style={{fontWeight:'900',color:c.deep,fontSize:16}}>Tap a pin to reveal a place.</Text>
+    <Text style={{fontWeight:'900',color:c.dark,fontSize:16}}>Tap a pin to reveal a place.</Text>
     <Text style={styles.body}>Switch between glowing recommendation clusters and individual photo pins. Explore a place, save it, or follow the people behind it.</Text>
    </View>}
   <SectionTitle label={'A closer look at '+destination} sub="Tap any destination card to reveal it on the map, then dive into its stories."/>
   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:15,paddingVertical:4}}>
-   {data.map(p=><Pressable key={p.id} accessibilityRole="button" accessibilityLabel={'Select '+p.name+' on map'} onPress={()=>S(p.id)} style={{width:245,borderWidth:selected===p.id?2:1,borderColor:selected===p.id?c.green:c.line,borderRadius:20,overflow:'hidden',backgroundColor:c.white}}>
+   {data.map(p=><Pressable key={p.id} accessibilityRole="button" accessibilityLabel={'Select '+p.name+' on map'} onPress={()=>S(p.id)} style={{width:245,borderWidth:selected===p.id?2:1,borderColor:selected===p.id?c.green:c.line,borderRadius:20,overflow:'hidden',backgroundColor:c.surface}}>
     <Photo source={images[p.id]||images.thailand} height={157}>
      <View style={{padding:11}}><Tag label={p.category.toUpperCase()} dark/></View>
     </Photo>
-    <View style={{padding:15,gap:6}}><Text style={{fontSize:17,fontWeight:'900',color:c.deep}}>{p.name}</Text><Text style={{fontSize:12,color:c.muted}}>{count(p.id)} independent recommendations</Text><Text style={{fontSize:12,fontWeight:'800',color:c.green}}>Reveal on map  ↗</Text></View>
+    <View style={{padding:15,gap:6}}><Text style={{fontSize:17,fontWeight:'900',color:c.dark}}>{p.name}</Text><Text style={{fontSize:12,color:c.muted}}>{count(p.id)} independent recommendations</Text><Text style={{fontSize:12,fontWeight:'800',color:c.green}}>Reveal on map  ↗</Text></View>
    </Pressable>)}
   </ScrollView>
   {data.length===0?<View style={{padding:20,backgroundColor:c.sage,borderRadius:16,gap:8}}><Text style={styles.heading}>Your map is waiting to be made.</Text><Text style={styles.body}>No places match these filters yet. Explore all contributors or save your first location.</Text><Button label="Show all recommendations" onPress={()=>{C('All');F('Everyone')}}/></View>:null}
   <View style={{backgroundColor:c.deep,padding:24,borderRadius:23,gap:12}}>
    <Text style={{color:'white',fontSize:27,fontWeight:'900'}}>The best places are worth sharing.</Text>
-   <Text style={{color:'#D9E7DC',lineHeight:23}}>Save something that inspires you, build a collection and rediscover it when you're ready to go.</Text>
+   <Text style={{color:c.muted,lineHeight:23}}>Save something that inspires you, build a collection and rediscover it when you're ready to go.</Text>
    <Button label="Open my Discovery Inbox ↗" onPress={()=>router.push('/inbox')}/>
   </View>
  </Screen>;

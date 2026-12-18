@@ -45,14 +45,14 @@ export default function PlaceDetail(){
   </View>
   <View style={{borderRadius:28,overflow:'hidden',backgroundColor:c.deep}}>
    <Photo source={photos[0]} height={520}>
-    <View style={{flex:1,justifyContent:'flex-end',padding:26,backgroundColor:'#071B1899',gap:12}}>
+    <View style={{flex:1,justifyContent:'flex-end',padding:26,backgroundColor:c.scrim,gap:12}}>
      <Tag label={story.eyebrow} dark/>
-     <Text style={{fontSize:44,fontWeight:'900',color:'white',letterSpacing:-1.6,lineHeight:49,maxWidth:700}}>{p.name}</Text>
+     <Text style={[styles.title,{maxWidth:700}]}>{p.name}</Text>
      <Text style={{fontSize:19,color:'#F1F8EC',lineHeight:27,maxWidth:620}}>{story.line}</Text>
      <View style={{flexDirection:'row',flexWrap:'wrap',gap:10,marginTop:9}}>
       <Pressable accessibilityRole="button" accessibilityLabel={saved?'Remove saved place':'Save this place'} onPress={()=>s.toggle('saved',p.id)} style={{backgroundColor:c.lime,paddingVertical:14,paddingHorizontal:19,borderRadius:13,flexDirection:'row',alignItems:'center',gap:8}}>
-       <Ionicons name={saved?'bookmark':'bookmark-outline'} size={18} color={c.dark}/>
-       <Text style={{color:c.deep,fontWeight:'900'}}>{saved?'Saved to My Wander ✓':'Save to My Wander'}</Text>
+       <Ionicons name={saved?'bookmark':'bookmark-outline'} size={18} color={c.ink}/>
+       <Text style={{color:c.ink,fontWeight:'900'}}>{saved?'Saved to My Wander ✓':'Save to My Wander'}</Text>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Find this place on the map" onPress={goMap} style={{paddingVertical:14,paddingHorizontal:18,borderRadius:13,backgroundColor:'#FFFFFF22',borderWidth:1,borderColor:'#FFFFFF7A'}}><Text style={{color:'white',fontWeight:'800'}}>View on map  ↗</Text></Pressable>
      </View>
@@ -73,13 +73,13 @@ export default function PlaceDetail(){
    <View style={[styles.card,styles.column,{flexGrow:1,flexBasis:230,padding:23,gap:11,backgroundColor:c.deep}]}>
     <Text style={{fontSize:11,color:c.lime,fontWeight:'800',letterSpacing:1.5}}>THE COLLECTIVE VIEW</Text>
     <Text style={{fontSize:54,fontWeight:'900',color:'white',letterSpacing:-2}}>{s.count(p.id)}</Text>
-    <Text style={{fontSize:14,color:'#DCECE2',lineHeight:23}}>independent {s.count(p.id)===1?'person recommends':'people recommend'} this location</Text>
+    <Text style={{fontSize:14,color:c.muted,lineHeight:23}}>independent {s.count(p.id)===1?'person recommends':'people recommend'} this location</Text>
     <View style={{height:1,backgroundColor:'#486359',marginVertical:6}}/>
     <Button label="Get directions ↗" onPress={directions}/>
    </View>
   </View>
   <View style={{flexDirection:'row',gap:13,flexWrap:'wrap'}}>
-   {photos.slice(1).map((img,i)=><View key={i} style={[styles.column,{flexGrow:1,flexBasis:260,borderRadius:22,overflow:'hidden'}]}><Photo source={img} height={250}><View style={{backgroundColor:'#0B22195C',padding:15}}><Text style={{fontSize:11,color:'white',fontWeight:'800',letterSpacing:1.1}}>VISUAL JOURNAL / {i+1}</Text></View></Photo></View>)}
+   {photos.slice(1).map((img,i)=><View key={i} style={[styles.column,{flexGrow:1,flexBasis:260,borderRadius:22,overflow:'hidden'}]}><Photo source={img} height={250}><View style={{backgroundColor:c.scrim,padding:15}}><Text style={{fontSize:11,color:'white',fontWeight:'800',letterSpacing:1.1}}>VISUAL JOURNAL / {i+1}</Text></View></Photo></View>)}
   </View>
   <Text style={[styles.body,{fontSize:11}]}>Editorial mood photography is illustrative and may not depict the exact property or location.</Text>
   <SectionTitle label="The people behind this place" sub="Explore individual voices rather than anonymous star ratings."/>
@@ -90,7 +90,7 @@ export default function PlaceDetail(){
      <Tag label={rec.sponsored?'SPONSORED':person?.role.toUpperCase()||'CONTRIBUTOR'}/>
      <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
       <View style={{height:44,width:44,borderRadius:22,backgroundColor:c.sage,alignItems:'center',justifyContent:'center'}}><Text style={{fontWeight:'900',color:c.green}}>{(person?.name||'?').slice(0,1)}</Text></View>
-      <View style={{flex:1}}><Text style={{fontWeight:'900',fontSize:16,color:c.deep}}>{person?.name||'Contributor'}</Text><Text style={styles.body}>{rec.visited?'Self-declared visit':'Visit not verified'}</Text></View>
+      <View style={{flex:1}}><Text style={{fontWeight:'900',fontSize:16,color:c.dark}}>{person?.name||'Contributor'}</Text><Text style={styles.body}>{rec.visited?'Self-declared visit':'Visit not verified'}</Text></View>
      </View>
      <Text style={{fontSize:14,color:c.dark,lineHeight:23,flex:1}}>{rec.note}</Text>
      {rec.personId==='me'?<Text style={styles.body}>Your recommendation</Text>:<Button label="View contributor ↗" active={false} onPress={()=>router.push({pathname:'/creator/[id]',params:{id:rec.personId}})}/>}

@@ -28,7 +28,7 @@ export default function Home(){
      accessibilityLabel={`Open ${section.title}`} onPress={()=>router.push(section.route)}
      style={({pressed})=>({flexBasis:compact?'100%':width<960?'45%':'30%',flexGrow:1,minWidth:0,borderRadius:12,overflow:'hidden',opacity:pressed?.82:1})}>
      <Photo source={section.photo} height={compact?145:180}>
-      <View style={{flex:1,justifyContent:'flex-end',gap:4,padding:18,backgroundColor:'#071924aa'}}>
+      <View style={{flex:1,justifyContent:'flex-end',gap:4,padding:18,backgroundColor:c.scrim}}>
        <Text style={[styles.heading,{color:c.white}]}>{section.title}</Text>
        <Text style={{color:'#f1f6f8',fontSize:13,lineHeight:18}}>{section.description}</Text>
       </View>
