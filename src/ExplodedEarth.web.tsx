@@ -47,13 +47,18 @@ export default function ExplodedEarth({expanded=false,location,onProject,rotatio
     renderer.domElement.setAttribute('aria-hidden','true');
     target.appendChild(renderer.domElement);
     const world=new T.Group();scene.add(world);
-    const ambient=new T.AmbientLight(0xd8e7ff,.92);scene.add(ambient);
-    const sun=new T.DirectionalLight(0xfff7e8,2.1);sun.position.set(-3,2,5);scene.add(sun);
-    const rim=new T.DirectionalLight(0x4eb4ee,1.7);rim.position.set(3,-2,-4);scene.add(rim);
+    const fill=new T.HemisphereLight(0xe5edff,0x706052,1.05);
+    scene.add(fill);
+    const key=new T.DirectionalLight(0xffedda,2.35);
+    key.position.set(-3,4,5);
+    scene.add(key);
+    const rim=new T.DirectionalLight(0xdbeaff,1.2);
+    rim.position.set(3,2,-3);
+    scene.add(rim);
 
     let needsRender=true;
     const earthMaterial=new T.MeshPhysicalMaterial({
-     color:0xb9d5dc,roughness:1,metalness:0,specularIntensity:.47,
+     color:0xb9d5dc,roughness:.86,metalness:0,specularIntensity:.32,
      emissive:0x0b2341,emissiveIntensity:.16,side:T.DoubleSide
     });
     const geometry=new T.SphereGeometry(1,144,96);
@@ -101,30 +106,12 @@ export default function ExplodedEarth({expanded=false,location,onProject,rotatio
        vec3 normal=normalize(surfaceNormal);
        float edge=pow(1.0-max(0.0,dot(normal,normalize(eyeDirection))),4.0);
        float sunlight=0.32+0.68*max(0.0,dot(normal,normalize(vec3(-3.0,2.0,5.0))));
-       gl_FragColor=vec4(0.34,0.67,1.0,edge*sunlight*strength);
+       gl_FragColor=vec4(0.66,0.79,0.94,edge*sunlight*strength);
       }
      `
     }));
     world.add(shell);
     world.rotation.z=.18;
-    const rings=[1.34,1.48].map((radius,i)=>{
-     const ring=new T.Mesh(new T.TorusGeometry(radius,.007,7,180),
-      new T.MeshBasicMaterial({color:i?0xe7bb9f:0x8abccb,transparent:true,opacity:i?.46:.30}));
-     ring.rotation.set(i?.35:1.14,i?.9:-.22,i?.6:.42);
-     world.add(ring);return ring;
-    });
-    // Sparse stars: understated precision instrumentation, not space wallpaper.
-    const starsGeometry=new T.BufferGeometry();
-    const coords:number[]=[];for(let i=0;i<145;i++){
-     const a=i*2.39996323;
-     const r=2.35+(i%13)*.145;
-     coords.push(Math.cos(a)*r,Math.sin(a)*r*.75,-1-(i%7)*.2);
-    }
-    starsGeometry.setAttribute('position',new T.Float32BufferAttribute(coords,3));
-    const stars=new T.Points(starsGeometry,new T.PointsMaterial({
-     color:0xb9d3e0,size:.014,transparent:true,opacity:.48,sizeAttenuation:true
-    }));
-    scene.add(stars);
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
     const piecePosition=new T.Vector3();
     const sphereStart=new T.Quaternion();
@@ -178,7 +165,6 @@ export default function ExplodedEarth({expanded=false,location,onProject,rotatio
       label.position.set(x,y-cellHeight*.34,.1);
       label.scale.set(unit*.94,unit*.176,1);
      });
-     rings.forEach(ring=>{ring.visible=split<.18});
      renderer!.render(scene,camera);
      if(featured){
       const latitude=featured.lat*radians;

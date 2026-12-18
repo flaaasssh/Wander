@@ -55,7 +55,7 @@ export default function GlobeFallback({expanded,surfaceUrl,location,rotation,onP
     const depth=1-horizontal*horizontal-vertical*vertical;
     if(depth<=0) continue;
     const front=Math.sqrt(depth);
-    samples.push({offset:4*(y*size+x),longitude:Math.atan2(horizontal,front),row,light:.52+.48*front});
+    samples.push({offset:4*(y*size+x),longitude:Math.atan2(horizontal,front),row,light:.50+.38*front+.12*(vertical-horizontal)});
    }
   }
 
@@ -98,7 +98,7 @@ export default function GlobeFallback({expanded,surfaceUrl,location,rotation,onP
  return <div ref={stage} className="gx-fallback">
   <style>{`
    .gx-fallback{position:absolute;inset:0;display:grid;place-items:center;container-type:size}
-   .gx-fallback canvas{width:min(72cqh,82cqw);aspect-ratio:1;border-radius:50%;box-shadow:0 0 36px #449fc155}
+   .gx-fallback canvas{width:min(72cqh,82cqw);aspect-ratio:1;border-radius:50%;box-shadow:0 0 22px #c5d7ed24}
    .gx-fallback-pieces{width:min(94%,850px);height:92%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px}
    .gx-fallback-piece{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe0bd;font:600 clamp(10px,2.8cqw,15px)/1.2 Arial;text-align:center;animation:gx-piece-spread .65s ease-out both}
    .gx-fallback-piece svg{width:86%;min-height:0;flex:1;filter:drop-shadow(0 0 6px #65b4cb66)}

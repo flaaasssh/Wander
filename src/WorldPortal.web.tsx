@@ -142,7 +142,7 @@ export default function WorldPortal(){
  return <>
   <style>{`
    .gx{position:relative;color:#f3f3ed;font-family:Arial,Helvetica,sans-serif}
-   .gx-panel{height:max(480px,calc(var(--gx-viewport,100svh) - 90px));overflow:hidden;isolation:isolate;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 49%,#17364a,#0a131d 61%,#06080d);border-radius:14px}
+   .gx-panel{height:max(480px,calc(var(--gx-viewport,100svh) - 90px));overflow:hidden;isolation:isolate;display:flex;flex-direction:column;background:radial-gradient(ellipse at 43% 38%,#4e5050 0%,#343637 35%,transparent 76%),linear-gradient(180deg,#222426 0%,#17191a 63%,#343331 100%);border-radius:14px}
    .gx-top{z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(14px,4vw,55px) 0}
    .gx-brand{font-size:19px;letter-spacing:.2em;font-weight:750}
    .gx-brand span{color:#e8bfa1}
@@ -151,6 +151,8 @@ export default function WorldPortal(){
    .gx button:focus-visible,.gx a:focus-visible{outline:2px solid #f4d1b5;outline-offset:4px}
    .gx-topnav button,.gx-control button{padding:9px 0;border:0;background:none;color:#e0e9eb;font-size:12px}
    .gx-stage{position:relative;flex:1;min-height:0;max-height:min(71svh,114vw);width:100%;margin:auto 0}
+   .gx-stage::before{content:'';position:absolute;left:50%;top:85%;width:min(40%,280px);height:11%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#050505b3 0%,#0b0a0959 42%,transparent 73%);filter:blur(5px);pointer-events:none;transition:opacity .35s ease}
+   .gx-stage-expanded::before{opacity:0}
    .gx-real-earth{position:absolute;inset:0}
    .gx-story{position:absolute;z-index:2;--gx-inset:clamp(5%,calc(50% - 315px),26%);--gx-entry-x:-12px;left:var(--gx-inset);top:15%;width:clamp(120px,23%,194px);display:grid;justify-items:center;gap:5px;text-align:center;animation:gx-rise .5s ease-out both}
    .gx-story-right{--gx-entry-x:12px;left:auto;right:var(--gx-inset)}
@@ -176,7 +178,7 @@ export default function WorldPortal(){
     .gx-brand{font-size:15px}
     .gx-topnav button{font-size:11px}
    }
-   @media(prefers-reduced-motion:reduce){.gx-story{animation:none}.gx-spin{display:none}}
+   @media(prefers-reduced-motion:reduce){.gx-stage::before{transition:none}.gx-story{animation:none}.gx-spin{display:none}}
   `}</style>
   <section className="gx" ref={section} aria-label="WANDER globe introduction">
    <div className="gx-panel">
@@ -188,7 +190,7 @@ export default function WorldPortal(){
       <button type="button" onClick={()=>router.push('/mine')}>My Wander</button>
      </nav>
     </header>
-    <div className="gx-stage">
+    <div className={expanded?"gx-stage gx-stage-expanded":"gx-stage"}>
      <div className="gx-real-earth"><ExplodedEarth expanded={expanded} location={story.place} onProject={project} rotation={rotation}/></div>
      {!expanded && story && <div className="gx-overlay" ref={overlay} inert={scrolled} aria-hidden={scrolled}>
       <svg className="gx-connector" ref={connector} aria-hidden="true">
