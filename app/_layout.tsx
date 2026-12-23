@@ -6,4 +6,29 @@ import {CloudProvider} from '../src/cloud';
 import ShareRoot from '../src/ShareRoot';
 import ShareReceiver from '../src/ShareReceiver';
 import {c} from '../src/ui';
-export default function Layout(){return <ShareRoot><CloudProvider><Provider><StatusBar style="light"/><ShareReceiver/><Tabs screenOptions={{headerShown:false,sceneStyle:{backgroundColor:c.cream},tabBarActiveTintColor:c.green,tabBarInactiveTintColor:c.muted,tabBarStyle:{height:70,paddingTop:8,paddingBottom:9,backgroundColor:c.surface,borderTopColor:c.line,borderTopWidth:1,elevation:0},tabBarLabelStyle:{fontSize:10,fontWeight:'600',letterSpacing:.2}}}><Tabs.Screen name="index" options={{href:null,title:'Home'}}/><Tabs.Screen name="discover" options={{title:'Discover',tabBarIcon:({color,size})=><Ionicons name="compass-outline" color={color} size={size}/>}}/><Tabs.Screen name="map" options={{title:'Map',tabBarIcon:({color,size})=><Ionicons name="map-outline" color={color} size={size}/>}}/><Tabs.Screen name="creators" options={{title:'Creators',tabBarIcon:({color,size})=><Ionicons name="people-outline" color={color} size={size}/>}}/><Tabs.Screen name="contribute" options={{title:'Contribute',tabBarIcon:({color,size})=><Ionicons name="add-circle-outline" color={color} size={size}/>}}/><Tabs.Screen name="mine" options={{title:'Saved',tabBarIcon:({color,size})=><Ionicons name="bookmark-outline" color={color} size={size}/>}}/><Tabs.Screen name="trips" options={{title:'Trips',tabBarIcon:({color,size})=><Ionicons name="airplane-outline" color={color} size={size}/>}}/><Tabs.Screen name="collab" options={{title:'Collab',tabBarIcon:({color,size})=><Ionicons name="people-circle-outline" color={color} size={size}/>}}/><Tabs.Screen name="journey" options={{href:null,title:'Journey'}}/><Tabs.Screen name="inbox" options={{href:null,title:'Discovery Inbox'}}/><Tabs.Screen name="place/[id]" options={{href:null,title:'Place'}}/><Tabs.Screen name="creator/[id]" options={{href:null,title:'Profile'}}/></Tabs></Provider></CloudProvider></ShareRoot>;}
+
+const icon=(name:React.ComponentProps<typeof Ionicons>['name'])=>({color,size}:{color:string;size:number})=><Ionicons name={name} color={color} size={size}/>;
+export default function Layout(){
+ return <ShareRoot><CloudProvider><Provider><StatusBar style="light"/><ShareReceiver/>
+  <Tabs screenOptions={{
+   headerShown:false,sceneStyle:{backgroundColor:c.cream},
+   tabBarActiveTintColor:c.green,tabBarInactiveTintColor:c.muted,
+   tabBarStyle:{minHeight:65,paddingTop:7,backgroundColor:c.surface,borderTopColor:c.line,borderTopWidth:1,elevation:0},
+   tabBarLabelStyle:{fontSize:10,fontWeight:'700',letterSpacing:.1},
+   tabBarHideOnKeyboard:true,
+  }}>
+   <Tabs.Screen name="index" options={{title:'Home',tabBarButtonTestID:'nav-home',tabBarIcon:icon('home-outline')}}/>
+   <Tabs.Screen name="discover" options={{title:'Discover',tabBarButtonTestID:'nav-discover',tabBarIcon:icon('compass-outline')}}/>
+   <Tabs.Screen name="map" options={{title:'Map',tabBarButtonTestID:'nav-map',tabBarIcon:icon('map-outline')}}/>
+   <Tabs.Screen name="trips" options={{title:'Trips',tabBarButtonTestID:'nav-trips',tabBarIcon:icon('airplane-outline')}}/>
+   <Tabs.Screen name="mine" options={{href:null,title:'My Profile'}}/>
+   <Tabs.Screen name="creators" options={{href:null,title:'Creators'}}/>
+   <Tabs.Screen name="contribute" options={{href:null,title:'Contribute'}}/>
+   <Tabs.Screen name="collab" options={{href:null,title:'Collab'}}/>
+   <Tabs.Screen name="journey" options={{href:null,title:'Journey'}}/>
+   <Tabs.Screen name="inbox" options={{href:null,title:'Discovery Inbox'}}/>
+   <Tabs.Screen name="place/[id]" options={{href:null,title:'Place'}}/>
+   <Tabs.Screen name="creator/[id]" options={{href:null,title:'Profile'}}/>
+  </Tabs>
+ </Provider></CloudProvider></ShareRoot>;
+}

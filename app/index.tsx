@@ -12,6 +12,7 @@ const sections = [
  {title:'My trips', description:'Turn saved places into an itinerary', route:'/trips', photo:images.suitcase},
  {title:'My Wander', description:'Revisit your saved places and collections', route:'/mine', photo:images.wander},
  {title:'Discovery Inbox', description:'Bring in a find from Instagram or TikTok', route:'/inbox', photo:images.sunset},
+ {title:'Collab', description:'Plan a trip with your travel crew', route:'/collab', photo:images.forest},
  {title:'Contribute', description:'Recommend a place you know', route:'/contribute', photo:images.canopy},
 ] as const;
 
