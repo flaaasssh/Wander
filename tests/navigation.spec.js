@@ -10,7 +10,7 @@ test('all primary sections and navigation work',async({page})=>{
  await expect(page.getByText('Good places. Great people.')).toBeVisible();
  await page.getByRole('button',{name:'Contribute',exact:true}).first().click();
  await expect(page.getByText('Every place has a story.')).toBeVisible();
- await page.getByRole('button',{name:'My Wander',exact:true}).first().click();
+ await page.getByRole('button',{name:'My Profile',exact:true}).first().click();
  await expect(page.getByText('My Wander.')).toBeVisible();
  await page.getByRole('button',{name:'Open Discovery Inbox',exact:true}).first().click();
  await expect(page.getByText('Discovery Inbox.')).toBeVisible();
@@ -33,7 +33,7 @@ test('destination and search buttons lead to relevant content',async({page})=>{
 test('save a location and import an inbox link',async({page})=>{
  await page.goto('/discover');
  await page.getByRole('button',{name:'Save place'}).first().click();
- await page.getByRole('button',{name:'My Wander',exact:true}).first().click();
+ await page.getByRole('button',{name:'My Profile',exact:true}).first().click();
  await expect(page.getByText('1', {exact:true}).first()).toBeVisible();
  await page.getByRole('button',{name:'Open Discovery Inbox',exact:true}).first().click();
  const importButton=page.getByRole('button',{name:'Import to my inbox →'});

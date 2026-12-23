@@ -26,7 +26,7 @@ test.describe('iPhone-width layout', () => {
       await expectToFit(page.getByText(heading, {exact: true}));
       const home = page.getByRole('button', {name: 'WANDER home'});
       const header = home.locator('..');
-      await expectToFit(header.getByRole('button', {name: 'Open Discovery Inbox', exact: true}));
+      await expectToFit(header.getByRole('button', {name: 'My Profile', exact: true}));
       const screen = home.locator('xpath=../../..');
       await expect.poll(() => screen.evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0);
     });

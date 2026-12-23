@@ -18,8 +18,14 @@ export default function Discover(){
  useEffect(()=>{if(destination&&s.places.some(p=>p.destination===destination)){D(destination);C('All');Q('')}},[destination]);
  const moods=[{title:'The coast is calling',subtitle:'Slow mornings, blue water',category:'Beaches',icon:'water-outline' as const},{title:'A room with a view',subtitle:'Stays worth escaping for',category:'Hotels',icon:'bed-outline' as const},{title:'After the golden hour',subtitle:'Tables, drinks and flavours',category:'Food & Drink',icon:'wine-outline' as const},{title:'Get a little lost',subtitle:'Streets and local experiences',category:'Experiences',icon:'trail-sign-outline' as const}];
  const chooseMood=(category:string)=>{C(category);D('All');Q('');};
- const places=s.places.filter(p=>(dest==='All'||p.destination===dest)&&(cat==='All'||p.category===cat)&&(p.name+' '+p.description+' '+p.destination).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>s.count(b.id)-s.count(a.id));
+ const places=s.places.filter(p=>(dest==='All'||p.destination===dest)&&(cat==='All'||p.category===cat)&&(p.name+' '+p.description+' '+p.destination).toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>s.count(b.id)-s.count(a.id));
  const go=(destination:string)=>router.push({pathname:'/map',params:{destination}});
+ const filtered=Boolean(q.trim()||dest!=='All'||cat!=='All');
+ const results=<>
+  <SectionTitle label="Places worth finding" sub="A few handpicked directions for your next adventure. Locations are real; recommendations remain illustrative." action="Explore all on the map" onAction={()=>router.push('/map')}/>
+  <View style={{flexDirection:'row',flexWrap:'wrap',gap:mobile?12:20}}>{places.map(p=><View key={p.id} style={{width:mobile?'100%':undefined,flexBasis:mobile?undefined:'45%',flexGrow:1,maxWidth:mobile?undefined:590,minWidth:0}}><PlaceCard p={p}/></View>)}</View>
+  {!places.length?<View style={{padding:24,borderRadius:12,backgroundColor:c.surface,gap:12}}><Text style={styles.heading}>No matches this time.</Text><Text style={styles.body}>Try another category or explore both destinations.</Text><Button label="Clear filters" onPress={()=>{Q('');C('All');D('All')}}/></View>:null}
+ </>;
  return <Screen>
   <BrandHeader/>
   <View style={{flexDirection:mobile?'column':'row',gap:mobile?12:20,alignItems:mobile?'stretch':'center',justifyContent:'space-between',paddingVertical:mobile?9:17,borderBottomWidth:1,borderBottomColor:c.line}}>
@@ -36,6 +42,14 @@ export default function Discover(){
       </Pressable>
     </View>
   </View>
+  <View style={{gap:12,padding:mobile?15:22,borderRadius:12,backgroundColor:c.sky}}>
+    <Text style={{fontSize:mobile?25:31,fontWeight:'600',color:c.dark,letterSpacing:-1.1}}>Find your next place</Text>
+    <Input value={q} onChangeText={Q} placeholder="Search an island, beach, restaurant or stay…"/>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{['All',...new Set(s.places.map(p=>p.destination))].map(d=><Button key={d} label={d} active={d===dest} onPress={()=>D(d)}/>)}</ScrollView>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{categories.map(x=><Button key={x} label={x} active={cat===x} onPress={()=>C(x)}/>)}</ScrollView>
+  </View>
+  <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}><Button label="Save a social find" active={false} onPress={()=>router.push('/inbox')}/><Button label="Find travel creators" active={false} onPress={()=>router.push('/creators')}/></View>
+  {filtered?results:null}
   <View style={{gap:19,marginTop:mobile?3:15}}>
     <View style={{gap:8,maxWidth:780}}>
       <Text style={styles.eyebrow}>THE WANDER EDIT · NO. 001</Text>
@@ -84,16 +98,7 @@ export default function Discover(){
       </Pressable>)}
     </ScrollView>
   </View>
-  <View style={{gap:15,padding:mobile?19:28,borderRadius:12,backgroundColor:c.sky}}>
-    <View style={{flexDirection:'row',alignItems:'center',gap:8}}><View style={{width:7,height:7,borderRadius:7,backgroundColor:c.coral}}/><Text style={styles.eyebrow}>FIND SOMETHING SPECIAL</Text></View>
-    <Text style={{fontSize:mobile?25:31,fontWeight:'600',color:c.dark,letterSpacing:-1.1}}>Where will curiosity take you?</Text>
-    <Input value={q} onChangeText={Q} placeholder="Search an island, beach, restaurant or stay…"/>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{['All','Koh Samui','Phuket'].map(d=><Button key={d} label={d} active={d===dest} onPress={()=>D(d)}/>)}</ScrollView>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{categories.map(x=><Button key={x} label={x} active={cat===x} onPress={()=>C(x)}/>)}</ScrollView>
-  </View>
-  <SectionTitle label="Places worth finding" sub="A few handpicked directions for your next adventure. Locations are real; recommendations remain illustrative." action="Explore all on the map" onAction={()=>router.push('/map')}/>
-  <View style={{flexDirection:'row',flexWrap:'wrap',gap:mobile?12:20}}>{places.map(p=><View key={p.id} style={{width:mobile?'100%':undefined,flexBasis:mobile?undefined:'45%',flexGrow:1,maxWidth:mobile?undefined:590,minWidth:0}}><PlaceCard p={p}/></View>)}</View>
-  {!places.length?<View style={{padding:24,borderRadius:12,backgroundColor:'white',gap:12}}><Text style={styles.heading}>No matches this time.</Text><Text style={styles.body}>Try another category or explore both destinations.</Text><Button label="Clear filters" onPress={()=>{Q('');C('All');D('All')}}/></View>:null}
+  {!filtered?results:null}
   <View style={{borderRadius:12,backgroundColor:c.deep,padding:mobile?24:40,gap:18,overflow:'hidden'}}>
     <Tag label="COLLECT YOUR WORLD" dark/>
     <Text style={{color:'white',fontSize:mobile?29:39,letterSpacing:-1.3,fontWeight:'600'}}>That place you saw on Instagram? {'\n'}Don't lose it.</Text>
