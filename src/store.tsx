@@ -2,9 +2,10 @@ import React,{createContext,useContext,useState,useEffect,useRef} from 'react';
 import {cloud,useCloud,check} from './cloud';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {places as initial,seed,Place,Recommendation} from './data';
+import {Memory} from './journey';
 import {InboxItem,WanderCollection,defaultCollections,makeInboxItem} from './discovery';
-type State={places:Place[];recs:Recommendation[];saved:string[];history:string[];following:string[];inbox:InboxItem[];collections:WanderCollection[]};
-const defaults:State={places:initial,recs:seed,saved:[],history:[],following:[],inbox:[],collections:defaultCollections};
+type State={places:Place[];recs:Recommendation[];saved:string[];history:string[];following:string[];inbox:InboxItem[];collections:WanderCollection[];dreams:string[];memories:Memory[]};
+const defaults:State={places:initial,recs:seed,saved:[],history:[],following:[],inbox:[],collections:defaultCollections,dreams:[],memories:[]};
 const KEY='wander-v02'; // Preserve all existing local storage from v0.3.
 function upgrade(raw:any):State {
  const valid=raw&&typeof raw==='object'?raw:{};
@@ -15,7 +16,7 @@ function upgrade(raw:any):State {
    history:Array.isArray(valid.history)?valid.history:[],
    following:Array.isArray(valid.following)?valid.following:[],
    inbox:Array.isArray(valid.inbox)?valid.inbox:[],
-   collections:Array.isArray(valid.collections)&&valid.collections.length?valid.collections:defaultCollections};
+   collections:Array.isArray(valid.collections)&&valid.collections.length?valid.collections:defaultCollections,dreams:[],memories:[]};
 }
 function useModel(user?:string){
  const key=KEY+(user?":"+user:"");
@@ -46,6 +47,9 @@ function useModel(user?:string){
  const addCollection=(name:string)=>{const clean=name.trim().slice(0,60);if(!clean)return;setState(s=>s.collections.some(x=>x.name.toLowerCase()===clean.toLowerCase())?s:{...s,collections:[...s.collections,{id:'collection-'+Date.now().toString(36),name:clean,createdAt:new Date().toISOString()}]});};
  const importGuestSaves=async()=>{if(!user)return 0;const raw=await AsyncStorage.getItem(KEY);const guest=raw?upgrade(JSON.parse(raw)):defaults;const ids=guest.saved.filter(id=>state.places.some(p=>p.id===id));if(ids.length)check(await cloud.from('personal_saves').upsert(ids.map(place_id=>({user_id:user,place_id})),{onConflict:'user_id,place_id',ignoreDuplicates:true}));const all=check(await cloud.from('personal_saves').select('place_id').eq('user_id',user));setState(s=>({...s,saved:all.map(r=>r.place_id)}));return ids.length;};
  return {...state,ready,error,toggle,importGuestSaves,importShare,updateInbox,saveInbox,addCollection,
+   toggleDream:(name:string)=>setState(s=>({...s,dreams:s.dreams.includes(name)?s.dreams.filter(x=>x!==name):[...s.dreams,name]})),
+   saveMemory:(memory:Memory)=>setState(s=>({...s,memories:[...s.memories.filter(m=>m.placeId!==memory.placeId||m.day!==memory.day),memory]})),
+   removeMemory:(placeId:string,day:string)=>setState(s=>({...s,memories:s.memories.filter(m=>m.placeId!==placeId||m.day!==day)})),
    removeInbox:(id:string)=>setState(s=>({...s,inbox:s.inbox.filter(x=>x.id!==id)})),
    visit:(id:string)=>setState(s=>({...s,history:[id,...s.history.filter(x=>x!==id)]})),
    clear:()=>setState(s=>({...s,history:[]})),

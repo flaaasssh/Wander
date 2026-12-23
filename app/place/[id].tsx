@@ -76,6 +76,8 @@ export default function PlaceDetail(){
     <Text style={{fontSize:14,color:c.muted,lineHeight:23}}>independent {s.count(p.id)===1?'person recommends':'people recommend'} this location</Text>
     <View style={{height:1,backgroundColor:'#486359',marginVertical:6}}/>
     <Button label="Get directions ↗" onPress={directions}/>
+    <Button label="Add to trip" active={false} onPress={()=>router.push({pathname:"/trips",params:{place:p.id}})}/>
+    <Button label="Record a visit" active={false} onPress={()=>router.push({pathname:"/journey",params:{stage:"Remember",place:p.id}})}/>
    </View>
   </View>
   <View style={{flexDirection:'row',gap:13,flexWrap:'wrap'}}>

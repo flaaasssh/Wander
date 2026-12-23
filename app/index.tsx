@@ -21,6 +21,7 @@ export default function Home(){
  return <Screen>
   <BrandHeader/>
   <WorldPortal/>
+  <View style={[styles.card,{padding:20,gap:10}]}><SectionTitle label="Your Wander journey" sub="Discover, save, plan, travel and remember — all in one place."/><Pressable accessibilityRole="button" accessibilityLabel="Open Wander journey" onPress={()=>router.push("/journey")} style={styles.button}><Text style={styles.buttonText}>Continue your journey</Text></Pressable></View>
   <View style={{gap:16}}>
    <SectionTitle label="Explore Wander"/>
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
