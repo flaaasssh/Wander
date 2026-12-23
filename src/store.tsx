@@ -16,7 +16,9 @@ function upgrade(raw:any):State {
    history:Array.isArray(valid.history)?valid.history:[],
    following:Array.isArray(valid.following)?valid.following:[],
    inbox:Array.isArray(valid.inbox)?valid.inbox:[],
-   collections:Array.isArray(valid.collections)&&valid.collections.length?valid.collections:defaultCollections,dreams:[],memories:[]};
+   collections:Array.isArray(valid.collections)&&valid.collections.length?valid.collections:defaultCollections,
+   dreams:Array.isArray(valid.dreams)?valid.dreams:[],
+   memories:Array.isArray(valid.memories)?valid.memories:[]};
 }
 function useModel(user?:string){
  const key=KEY+(user?":"+user:"");

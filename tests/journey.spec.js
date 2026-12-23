@@ -28,6 +28,8 @@ test('dream, plan, travel and remember on iPhone',async({page})=>{
  await page.getByRole('button',{name:'Save visit',exact:true}).click();
  await expect(page.getByText('1 place visited',{exact:true})).toBeVisible();
  await page.reload();
+ await page.getByRole('button',{name:'Journey: Dream',exact:true}).click();
+ await expect(page.getByText('1 dream destination')).toBeVisible();
  await page.getByRole('button',{name:'Journey: Remember',exact:true}).click();
  await expect(page.getByText(/A lovely beach day/)).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
