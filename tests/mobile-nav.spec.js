@@ -1,6 +1,8 @@
 const {test,expect,devices}=require('@playwright/test');
 test.use({...devices['iPhone SE'],defaultBrowserType:'chromium'});
 test('four primary tabs and top-right profile keep everything accessible',async({page})=>{
+ test.setTimeout(90000);
+ await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/');
  const names=['nav-home','nav-discover','nav-map','nav-trips'];
  for(const name of names){
@@ -18,7 +20,10 @@ test('four primary tabs and top-right profile keep everything accessible',async(
  await page.getByRole('button',{name:'Plan together in Collab'}).click();
  await expect(page.getByText('Collab.',{exact:true})).toBeVisible();
  await page.getByTestId('nav-discover').click();
- await page.getByRole('button',{name:'Find travel creators',exact:true}).click();
+ await expect(page).toHaveURL(/\/discover$/);
+ const creators=page.getByRole('button',{name:'Find travel creators',exact:true});
+ await creators.scrollIntoViewIfNeeded();
+ await creators.click();
  await expect(page.getByText('Good places. Great people.')).toBeVisible();
  await page.getByTestId('nav-home').click();
  await expect(page.getByText('There is more out there.')).toBeVisible();

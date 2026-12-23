@@ -48,8 +48,8 @@ export default function Discover(){
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{['All',...new Set(s.places.map(p=>p.destination))].map(d=><Button key={d} label={d} active={d===dest} onPress={()=>D(d)}/>)}</ScrollView>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{categories.map(x=><Button key={x} label={x} active={cat===x} onPress={()=>C(x)}/>)}</ScrollView>
   </View>
-  {filtered?results:null}
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}><Button label="Save a social find" active={false} onPress={()=>router.push('/inbox')}/><Button label="Find travel creators" active={false} onPress={()=>router.push('/creators')}/></View>
+  {filtered?results:null}
   <View style={{gap:19,marginTop:mobile?3:15}}>
     <View style={{gap:8,maxWidth:780}}>
       <Text style={styles.eyebrow}>THE WANDER EDIT · NO. 001</Text>
