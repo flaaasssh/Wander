@@ -17,6 +17,8 @@ export default function Mine(){
  if(legacyTab==='Trips')return <Redirect href='/trips'/>;
  return <Screen><BrandHeader eyebrow="YOUR WORLD, YOUR WAY"/>
  <Text style={styles.title}>My Wander.</Text>
+ <Button label="Open your Wander journey" onPress={()=>router.push("/journey")}/>
+ <Button label="Travel journal" active={false} onPress={()=>router.push({pathname:"/journey",params:{stage:"Remember"}})}/>
  <View style={styles.card}><Photo source={images.thailand} height={220}><View style={{padding:22,backgroundColor:c.scrim,gap:8}}><Text style={{color:c.lime,fontWeight:'800',letterSpacing:2}}>YOUR NEXT ADVENTURE</Text><Text style={[styles.title,{fontSize:30,lineHeight:36}]}>Make your next escape unforgettable.</Text><Button label="Explore destinations" onPress={()=>router.push('/discover')}/></View></Photo></View>
  <View style={styles.row}>{[{label:'Saved places',n:s.saved.length,t:'Saved'},{label:'Collections',n:s.collections.length,t:'Collections'},{label:'Following',n:s.following.length,t:'Following'}].map(x=><View key={x.t} style={[styles.card,styles.column,{flexGrow:1,flexBasis:95,padding:12,gap:5}]}><Text style={{fontSize:27,fontWeight:'800',color:c.green}}>{x.n}</Text><Button label={x.label} active={false} onPress={()=>T(x.t)}/></View>)}</View>
  <View style={[styles.card,{padding:18,gap:10,backgroundColor:c.deep}]}><Text style={{color:c.white,fontSize:21,fontWeight:'800'}}>Inspiration, all in one place.</Text><Text style={{color:c.lime}}>Import travel links and match them to real destinations.</Text><Button label={'Discovery inbox · '+pending+' to review'} onPress={()=>router.push('/inbox')}/></View>

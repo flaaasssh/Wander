@@ -5,28 +5,25 @@ import {useWander} from './store';
 import {useCloud} from './cloud';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Button,Input,SectionTitle,Tag,styles,c} from './ui';
-type Booking={id:string;name:string;start:string;end:string;cost:string;deadline:string;confirmed:boolean};
-type TripIdea={placeId:string;name:string;sourceUrl:string;day?:string};
-type Trip={id:string;name:string;start:string;end:string;bookings:Booking[];ideas?:TripIdea[]};
-
-const date=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+import {Trip,TripIdea,tripStorageKey,validDate as date} from './journey';
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
 const blank={name:'',start:'',end:'',cost:'',deadline:''};
-export function Trips(){const {session}=useCloud();return <PersonalTrips key={session?.user.id??"guest"} storageKey={"wander-trips-v1"+(session?":"+session.user.id:"")}/>;}
+export function Trips(){const {session}=useCloud();return <PersonalTrips key={session?.user.id??"guest"} storageKey={tripStorageKey(session?.user.id)}/>;}
 function PersonalTrips({storageKey:key}:{storageKey:string}){
- const {discovery}=useLocalSearchParams<{discovery?:string}>();
- const {inbox,places}=useWander();
+ const {discovery,place:placeParam,trip:tripParam}=useLocalSearchParams<{discovery?:string;place?:string;trip?:string}>();
+ const {inbox,places,saved}=useWander();
  const item=inbox.find(entry=>entry.id===discovery&&entry.status==='saved');
- const place=places.find(entry=>entry.id===item?.placeId);
+ const place=places.find(entry=>entry.id===(item?.placeId??placeParam));
  const [ideaDay,setIdeaDay]=useState(''),[editingIdea,setEditingIdea]=useState('');
  const [trips,S]=useState<Trip[]>([]),[ready,R]=useState(false),[error,E]=useState(''),[selected,Q]=useState(''),[form,F]=useState(blank),[booking,B]=useState(blank),[confirmed,C]=useState(true),[editing,I]=useState('');
  useEffect(()=>{AsyncStorage.getItem(key).then(v=>{if(v){const data=JSON.parse(v);if(!Array.isArray(data))throw Error('Invalid data');S(data)}R(true)}).catch(()=>E('Unable to load trips. Reopen the app to retry.'))},[]);
  useEffect(()=>{if(ready)AsyncStorage.setItem(key,JSON.stringify(trips)).catch(()=>E('Unable to save trips on this device.'))},[trips,ready]);
+ useEffect(()=>{if(tripParam&&trips.some(t=>t.id===tripParam))Q(tripParam)},[tripParam,ready]);
  const trip=trips.find(t=>t.id===selected);
  const alreadyAdded=trip?.ideas?.some(idea=>idea.placeId===place?.id);
  function addIdea(){
-  if(!trip||!place||!item)return;
-  const idea={placeId:place.id,name:place.name,sourceUrl:item.sourceUrl};
+  if(!trip||!place)return;
+  const idea={placeId:place.id,name:place.name,sourceUrl:item?.sourceUrl??inbox.find(i=>i.placeId===place.id&&i.status==='saved')?.sourceUrl??''};
   S(old=>old.map(entry=>entry.id===trip.id&&!entry.ideas?.some(saved=>saved.placeId===place.id)
    ?{...entry,ideas:[...(entry.ideas??[]),idea]}:entry));
  }
@@ -55,8 +52,10 @@ function PersonalTrips({storageKey:key}:{storageKey:string}){
   {trip?<Button label={alreadyAdded?'✓ Added to '+trip.name:'Add idea to '+trip.name} disabled={alreadyAdded} onPress={addIdea}/>:<Text style={styles.body}>Choose or create a trip to add this discovery.</Text>}
  </View>:null}
  {trip?<><SectionTitle label={trip.name} sub={trip.start+' → '+trip.end}/><View style={[styles.card,{padding:18,gap:8}]}><Tag label="CONFIRMED HOTEL COSTS"/><Text style={[styles.title,{color:c.green}]}>£{booked.reduce((sum,b)=>sum+Number(b.cost||0),0).toFixed(2)}</Text><Text style={styles.body}>{booked.length} confirmed stays · {booked.filter(b=>!b.cost).length} without price</Text>{gaps.map(g=><Text key={g.start} style={styles.body}>Accommodation needed: {g.start} → {g.end}</Text>)}{!gaps.length?<Text style={styles.body}>All nights covered by confirmed stays.</Text>:null}{overlaps.length?<Text style={styles.body}>Check overlapping confirmed bookings.</Text>:null}</View>
+ <Button label="Open travel mode" active={false} onPress={()=>router.push({pathname:'/journey',params:{stage:'Travel',trip:trip.id}})}/>
  <SectionTitle label="Ideas & itinerary"/>
- {!(trip.ideas?.length)?<Text style={styles.body}>Add a saved place from the Discovery Inbox to start your shortlist.</Text>:null}
+ <View style={styles.row}>{places.filter(p=>saved.includes(p.id)&&!trip.ideas?.some(i=>i.placeId===p.id)).map(p=><Button key={p.id} label={'Add '+p.name+' to itinerary'} active={false} onPress={()=>S(old=>old.map(t=>t.id===trip.id?{...t,ideas:[...(t.ideas??[]),{placeId:p.id,name:p.name,sourceUrl:inbox.find(i=>i.placeId===p.id&&i.status==='saved')?.sourceUrl??''}]}:t))}/>)}</View>
+ {!(trip.ideas?.length)?<Text style={styles.body}>Add a saved place or import a discovery to start your shortlist.</Text>:null}
  {[...(trip.ideas??[])].sort((a,b)=>(a.day??'9999').localeCompare(b.day??'9999')).map(idea=><View key={idea.placeId} style={[styles.card,{padding:16,gap:8}]}>
   <Tag label={idea.day??'UNSCHEDULED IDEA'}/>
   <Text style={styles.heading}>{idea.name}</Text>

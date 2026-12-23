@@ -1,7 +1,7 @@
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import {Text,View,Pressable,ScrollView,useWindowDimensions} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {router} from 'expo-router';
+import {router,useLocalSearchParams} from 'expo-router';
 import {Screen,styles,BrandHeader,Input,Photo,SectionTitle,PlaceCard,Tag,CollectionBanner,Button,c} from '../src/ui';
 import {useWander} from '../src/store';
 import {categories} from '../src/data';
@@ -14,6 +14,8 @@ export default function Discover(){
  const [q,Q]=useState('');
  const [cat,C]=useState('All');
  const [dest,D]=useState('All');
+ const {destination}=useLocalSearchParams<{destination?:string}>();
+ useEffect(()=>{if(destination&&s.places.some(p=>p.destination===destination)){D(destination);C('All');Q('')}},[destination]);
  const moods=[{title:'The coast is calling',subtitle:'Slow mornings, blue water',category:'Beaches',icon:'water-outline' as const},{title:'A room with a view',subtitle:'Stays worth escaping for',category:'Hotels',icon:'bed-outline' as const},{title:'After the golden hour',subtitle:'Tables, drinks and flavours',category:'Food & Drink',icon:'wine-outline' as const},{title:'Get a little lost',subtitle:'Streets and local experiences',category:'Experiences',icon:'trail-sign-outline' as const}];
  const chooseMood=(category:string)=>{C(category);D('All');Q('');};
  const places=s.places.filter(p=>(dest==='All'||p.destination===dest)&&(cat==='All'||p.category===cat)&&(p.name+' '+p.description+' '+p.destination).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>s.count(b.id)-s.count(a.id));
