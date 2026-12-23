@@ -2,16 +2,18 @@ import React,{useEffect,useState} from 'react';
 import {Linking,Text,View} from 'react-native';
 import {router,useLocalSearchParams} from 'expo-router';
 import {useWander} from './store';
+import {useCloud} from './cloud';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Button,Input,SectionTitle,Tag,styles,c} from './ui';
 type Booking={id:string;name:string;start:string;end:string;cost:string;deadline:string;confirmed:boolean};
 type TripIdea={placeId:string;name:string;sourceUrl:string;day?:string};
 type Trip={id:string;name:string;start:string;end:string;bookings:Booking[];ideas?:TripIdea[]};
-const key='wander-trips-v1';
+
 const date=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
 const blank={name:'',start:'',end:'',cost:'',deadline:''};
-export function Trips(){
+export function Trips(){const {session}=useCloud();return <PersonalTrips key={session?.user.id??"guest"} storageKey={"wander-trips-v1"+(session?":"+session.user.id:"")}/>;}
+function PersonalTrips({storageKey:key}:{storageKey:string}){
  const {discovery}=useLocalSearchParams<{discovery?:string}>();
  const {inbox,places}=useWander();
  const item=inbox.find(entry=>entry.id===discovery&&entry.status==='saved');
@@ -45,7 +47,7 @@ export function Trips(){
  const gaps:{start:string;end:string}[]=[];if(trip){let cursor=trip.start;for(const b of booked){if(b.start>cursor)gaps.push({start:cursor,end:b.start});if(b.end>cursor)cursor=b.end}if(cursor<trip.end)gaps.push({start:cursor,end:trip.end})}
  const overlaps=booked.filter((b,i)=>booked.slice(0,i).some(a=>a.end>b.start));
  if(!ready)return <Text style={styles.body}>{error||'Loading trips…'}</Text>;
- return <View style={{gap:14}}><SectionTitle label="My Trips" sub="Your confirmed stays and plans, together."/>
+ return <View style={{gap:14}}><SectionTitle label="My Trips" sub="Your confirmed stays and plans, together."/><Button label="Plan together in Collab" active={false} onPress={()=>router.push("/collab")}/>
  <View style={[styles.card,{padding:16,gap:10}]}>{fields(form,F)}<Button label="Create trip" onPress={addTrip}/></View>
  <View style={styles.row}>{trips.map(t=><Button key={t.id} label={t.name} active={selected===t.id} onPress={()=>{Q(t.id);setEditingIdea('');B(blank);I('');C(true);E('')}}/>)}</View>
  {place?<View style={[styles.card,{padding:16,gap:8}]}>
