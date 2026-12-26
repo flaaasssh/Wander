@@ -1,28 +1,36 @@
-import React,{useEffect,useRef} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {router,useRootNavigationState} from 'expo-router';
 import {useShareIntentContext} from 'expo-share-intent';
 import {useWander} from './store';
-import {extractUrl} from './discovery';
+import {sharedIntentText} from './discovery';
 export default function ShareReceiver(){
  const s=useWander();
  const navigationReady=Boolean(useRootNavigationState()?.key);
  const {hasShareIntent,shareIntent,resetShareIntent}=useShareIntentContext();
- const seen=useRef('');
+ const seen=useRef(''),busy=useRef(false);
+ const [pending,P]=useState<string|null>(null);
  useEffect(()=>{
-   if(!hasShareIntent){seen.current='';return;}
-   if(!s.ready||!navigationReady||!shareIntent)return;
-   const url=shareIntent.webUrl||'';
-   const text=shareIntent.text||'';
-   const title=shareIntent.meta?.title||'';
-   const fileCount=shareIntent.files?.length||0;
-   const raw=(url&&extractUrl(text)!==url?[url,text].filter(Boolean).join('\n'):text||url)|| (fileCount?('Shared media ('+fileCount+' file'+(fileCount===1?'':'s')+'). Location needs manual confirmation.'):'');
-   if(!raw){resetShareIntent();return}
+   if(!hasShareIntent){seen.current='';P(null);return;}
+   if(!s.ready||!navigationReady||!shareIntent||pending||busy.current)return;
+   const {raw,title}=sharedIntentText(shareIntent);
+   if(!raw){resetShareIntent();router.navigate('/inbox');return}
    const key=raw+'|'+title;
    if(seen.current===key)return;
+   const result=s.importShare(raw,title);
+   if(result.status==='invalid')return; // Don't acknowledge data if storage isn't ready.
    seen.current=key;
-   s.importShare(raw,title);
-   resetShareIntent();
-   router.navigate('/inbox');
- },[s.ready,navigationReady,hasShareIntent,shareIntent,resetShareIntent,s.importShare]);
+   P(result.id);
+ },[s.ready,navigationReady,hasShareIntent,shareIntent,resetShareIntent,s.importShare,pending]);
+ useEffect(()=>{
+   if(!pending||busy.current||!s.inbox.some(i=>i.id===pending))return;
+   busy.current=true;
+   void s.persistNow().then(ok=>{
+    busy.current=false;
+    if(!ok){router.navigate({pathname:'/inbox',params:{review:pending}});return;}
+    resetShareIntent();
+    P(null);
+    router.navigate({pathname:'/inbox',params:{review:pending}});
+   });
+ },[pending,s.inbox,s.persistNow,resetShareIntent]);
  return null;
 }

@@ -38,7 +38,7 @@ test('save a location and import an inbox link',async({page})=>{
  await page.getByRole('button',{name:'Open Discovery Inbox',exact:true}).first().click();
  const importButton=page.getByRole('button',{name:'Import to my inbox →'});
  await expect(importButton).toBeDisabled();
- await page.getByPlaceholder('Paste an Instagram / TikTok / YouTube link').fill('https://www.instagram.com/reel/DemoExample123/?utm_source=test');
+ await page.getByLabel('Paste an Instagram / TikTok / YouTube link').fill('https://www.instagram.com/reel/DemoExample123/?utm_source=test');
  await importButton.click();
  await expect(page.getByText('Added to inbox — review the place below.')).toBeVisible();
  await page.getByRole('button',{name:'Review & save'}).first().click();
@@ -52,7 +52,7 @@ test('save a location and import an inbox link',async({page})=>{
 
 test('inbox profile links follow Wander creators and saved reels become trip ideas',async({page})=>{
  await page.goto('/inbox');
- const input=page.getByPlaceholder('Paste an Instagram / TikTok / YouTube link');
+ const input=page.getByLabel('Paste an Instagram / TikTok / YouTube link');
  const submit=page.getByRole('button',{name:'Import to my inbox →'});
  await input.fill('https://flaaasssh.github.io/Wander/creator/creator');
  await submit.click();

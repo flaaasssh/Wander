@@ -19,6 +19,7 @@ export default function Home(){
  return <Screen>
   <BrandHeader/>
   <WorldPortal/>
+  <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:12}}><TextAction label="Save from Instagram or TikTok" icon="logo-instagram" onPress={()=>router.push('/inbox')}/></View>
   <View style={[styles.section,{gap:10,paddingBottom:8}]}>
    <Text style={[styles.title,{fontSize:compact?38:54,lineHeight:compact?43:60}]}>Your Wander journey</Text>
    <Text style={[styles.body,{maxWidth:520,fontSize:16}]}>From the first daydream to the places you bring home.</Text>

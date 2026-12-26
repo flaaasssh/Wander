@@ -17,3 +17,10 @@ Other launch work: licensed imagery, map tile licensing, Instagram platform poli
 - Trips, bookings and the Journey share one local state. Existing trip storage is migrated and kept compatible with Collab imports.
 - Signed-in users can explicitly sync their private workspace from My Profile → Settings. The account-owner RLS policy and revision checks prevent cross-account access and stale overwrites; competing edits to the same record are rejected rather than silently merged. Saved places retain their separate automatic sync. Guest data is imported only on request. Registered account data is not shared with Collab unless the user chooses to share a trip.
 - Remaining: authenticated two-device end-to-end tests with confirmed email, conflict-resolution UI, native share-sheet device testing, production creator claim and recommendation moderation.
+
+
+## Instagram-first import
+
+- Implemented text/link capture, iPhone Shortcut browser hand-off, explicit review, tracking cleanup, supported Instagram Reel variant deduplication and caption/alias suggestions. A link-only import is correctly marked as unidentified rather than treated as a location.
+- Private pins accept user-confirmed coordinates, keep original source links, support collections and personal trips, and remain outside the shared recommendation catalogue. Collab shares the pin/source only when explicitly added.
+- Native share extension prebuild generates the extension and application group. Remaining: signed Apple device build and real Instagram/TikTok system sharing test, registered-account cross-device testing and automatic sync, permissioned metadata extraction/vision, worldwide canonical place data and moderation. The iPhone shortcut is the no-cost bridge until native signing is available.

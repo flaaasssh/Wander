@@ -6,10 +6,12 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import {useWander} from '../src/store';
 import {images} from '../src/media';
 import {Place,categories,people} from '../src/data';
+import {isPrivatePlace} from '../src/discovery';
+import {Ionicons} from '@expo/vector-icons';
 import {Screen,styles,c,BrandHeader,Tag,SectionTitle,Button,PlaceCard,Photo,FilterRail,TextAction} from '../src/ui';
 
 const center:Record<string,{coords:[number,number];zoom:number}>={'Koh Samui':{coords:[9.515,100.048],zoom:11},Phuket:{coords:[7.928,98.366],zoom:11}};
-function RealMap({destination,places,selected,mode,onSelect,count,tint}:{destination:string;places:Place[];selected:string|null;mode:'Glow'|'Pins';onSelect:(id:string)=>void;count:(id:string)=>number;tint:string}){
+function RealMap({region,places,selected,mode,onSelect,count,tint}:{region:{coords:[number,number];zoom:number};places:Place[];selected:string|null;mode:'Glow'|'Pins';onSelect:(id:string)=>void;count:(id:string)=>number;tint:string}){
  const el=useRef<HTMLDivElement|null>(null);
  const map=useRef<Maplibre.Map|null>(null);
  const lib=useRef<typeof Maplibre|null>(null);
@@ -19,7 +21,7 @@ function RealMap({destination,places,selected,mode,onSelect,count,tint}:{destina
  placesRef.current=places;selectRef.current=onSelect;
  useEffect(()=>{let dead=false;let instance:Maplibre.Map|null=null;(async()=>{try{
    const M=await import('maplibre-gl');if(dead||!el.current)return;
-   const m=new M.Map({container:el.current,style:'https://tiles.openfreemap.org/styles/bright',center:[center[destination].coords[1],center[destination].coords[0]],zoom:center[destination].zoom});
+   const m=new M.Map({container:el.current,style:'https://tiles.openfreemap.org/styles/bright',center:[region.coords[1],region.coords[0]],zoom:region.zoom});
    instance=m;lib.current=M;map.current=m;
    m.addControl(new M.NavigationControl({showCompass:true}),'bottom-right');
    m.on('load',()=>{if(dead)return;
@@ -42,7 +44,7 @@ function RealMap({destination,places,selected,mode,onSelect,count,tint}:{destina
  }catch{if(!dead)E(true)}})();
  return()=>{dead=true;markers.current.forEach(m=>m.remove());markers.current=[];if(instance)instance.remove();map.current=null;lib.current=null;R(false)}
  },[]);
- useEffect(()=>{if(ready&&map.current)map.current.flyTo({center:[center[destination].coords[1],center[destination].coords[0]],zoom:center[destination].zoom,duration:500})},[destination,ready]);
+ useEffect(()=>{if(ready&&map.current)map.current.flyTo({center:[region.coords[1],region.coords[0]],zoom:region.zoom,duration:500})},[region.coords[0],region.coords[1],region.zoom,ready]);
  useEffect(()=>{const m=map.current,M=lib.current;if(!ready||!m||!M)return;
   markers.current.forEach(x=>x.remove());markers.current=[];
   const points=places.map(p=>({type:'Feature' as const,properties:{id:p.id,count:count(p.id)},geometry:{type:'Point' as const,coordinates:[p.lon,p.lat]}}));
@@ -57,8 +59,8 @@ function RealMap({destination,places,selected,mode,onSelect,count,tint}:{destina
   if(mode==='Pins')places.forEach(p=>{
     const n=count(p.id),chosen=p.id===selected;
     const el=document.createElement('button');
-    el.type='button';el.title=p.name+' — '+n+' recommendations';
-    el.setAttribute('aria-label',el.title);el.textContent=String(n);const photo=images[p.id];if(photo){el.style.backgroundImage='linear-gradient(#24262655,#24262699),url('+JSON.stringify(photo)+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center';}
+    el.type='button';el.title=p.name+(isPrivatePlace(p)?' — Your private pin':' — '+n+' recommendations');
+    el.setAttribute('aria-label',el.title);el.textContent=isPrivatePlace(p)?'•':String(n);const photo=images[p.id];if(photo){el.style.backgroundImage='linear-gradient(#24262655,#24262699),url('+JSON.stringify(photo)+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center';}
     Object.assign(el.style,{width:chosen?'47px':'39px',height:chosen?'47px':'39px',borderRadius:'50%',backgroundColor:chosen?'#FBE1CB':'#242626',border:'3px solid '+(chosen?'#fff':'#FBE1CB'),boxShadow:'0 4px 18px #17191A80',font:'800 14px Arial',color:chosen?'#242626':'#fff',cursor:'pointer'});
     el.addEventListener('click',()=>selectRef.current(p.id));
     markers.current.push(new M.Marker({element:el,anchor:'center'}).setLngLat([p.lon,p.lat]).addTo(m));
@@ -69,17 +71,21 @@ function RealMap({destination,places,selected,mode,onSelect,count,tint}:{destina
 }
 export default function Map(){
  const s=useWander();
- const {destination:requested,place:requestedPlace}=useLocalSearchParams<{destination?:string;place?:string}>();
- const [destination,D]=useState(requested&&center[requested]?requested:'Koh Samui');
+ const {destination:requested,place:requestedPlace,source:requestedSource}=useLocalSearchParams<{destination?:string;place?:string;source?:string}>();
+ const destinations=[...new Set(s.places.map(p=>p.destination))];
+ const [destination,D]=useState(requested&&destinations.includes(requested)?requested:'Koh Samui');
  const [mode,M]=useState<'Glow'|'Pins'>('Glow');
  const [cat,C]=useState('All');
  const [selected,S]=useState<string|null>(requestedPlace||null);
- const [source,F]=useState('Everyone');
- useEffect(()=>{if(requested&&center[requested]){D(requested)}},[requested]);
- useEffect(()=>{if(requestedPlace)S(requestedPlace)},[requestedPlace]);
+ const [source,F]=useState(requestedSource==='My Wander'?'My Wander':'Everyone');
+ useEffect(()=>{if(requested&&destinations.includes(requested))D(requested)},[requested,s.places]);
+ useEffect(()=>{if(requestedSource==='My Wander'){F('My Wander');M('Pins')}else if(requestedSource==='Everyone')F('Everyone')},[requestedSource]);
+ useEffect(()=>{if(requestedPlace){const target=s.places.find(p=>p.id===requestedPlace);if(target){D(target.destination);S(target.id);if(isPrivatePlace(target)){F('My Wander');M('Pins');}}}},[requestedPlace,s.places]);
+ const first=s.places.find(p=>p.destination===destination);
+ const region=center[destination]??{coords:[first?.lat??0,first?.lon??0] as [number,number],zoom:12};
  const tint=source==='Following'?'#65A8DB':source==='My Wander'?'#D4AF65':source==='Locals'?'#B28CD9':'#E9A47D';
  const count=React.useCallback((id:string)=>new Set(s.recs.filter(r=>r.placeId===id&&!r.sponsored&&(source==='Everyone'||source==='My Wander'||(source==='Following'?s.following.includes(r.personId):people.find(p=>p.id===r.personId)?.role===(source==='Creators'?'Creator':source==='Locals'?'Local':'Traveller')))).map(r=>r.personId)).size,[s.recs,s.following,source]);
- const data=useMemo(()=>s.places.filter(p=>p.destination===destination&&(cat==='All'||p.category===cat)&&(source==='My Wander'?s.saved.includes(p.id):source==='Everyone'||count(p.id)>0)),[s.places,s.saved,destination,cat,source,count]);
+ const data=useMemo(()=>s.places.filter(p=>p.destination===destination&&(cat==='All'||p.category===cat)&&(source==='My Wander'?s.saved.includes(p.id):!isPrivatePlace(p)&&(source==='Everyone'||count(p.id)>0))),[s.places,s.saved,destination,cat,source,count]);
  const recommenders=data.reduce((sum,p)=>sum+count(p.id),0);
  const onSelect=React.useCallback((id:string)=>S(id),[]);
  const picked=data.find(p=>p.id===selected);
@@ -89,23 +95,23 @@ export default function Map(){
   <View style={{gap:9}}>
    <Text style={styles.title}>The world, recommended.</Text>
    <Text style={styles.body}>{data.length} places · {recommenders} recommendations in {destination}</Text>
-   <FilterRail items={['Koh Samui','Phuket']} value={destination} onChange={d=>{D(d);S(null);C('All')}} label="Map destination"/>
+   <FilterRail items={destinations.filter(d=>source==='My Wander'||s.places.some(p=>p.destination===d&&!isPrivatePlace(p))||d===destination)} value={destination} onChange={d=>{D(d);S(null);C('All')}} label="Map destination"/>
    <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8}}>{(['Glow','Pins'] as const).map(m=><Button key={m} label={m==='Glow'?'✦ Glow view':'◎ Photo pins'} active={m===mode} onPress={()=>M(m)}/>)}</View>
-   <FilterRail items={['Everyone','Following','My Wander','Creators','Locals','Travellers']} value={source} onChange={a=>{F(a);S(null)}} label="Recommendation source"/>
+   <FilterRail items={['Everyone','Following','My Wander','Creators','Locals','Travellers']} value={source} onChange={a=>{F(a);S(null);if(a==='My Wander')M('Pins');else if(!s.places.some(p=>p.destination===destination&&!isPrivatePlace(p)))D('Koh Samui')}} label="Recommendation source"/>
    <FilterRail items={categories} value={cat} onChange={x=>{C(x);S(null)}} label="Map categories"/>
   </View>
-  <RealMap destination={destination} places={data} selected={selected} mode={mode} onSelect={onSelect} count={count} tint={tint}/>
+  <RealMap region={region} places={data} selected={selected} mode={mode} onSelect={onSelect} count={count} tint={tint}/>
   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:8,alignItems:'center'}}>
    <View style={{flexDirection:'row',gap:8,alignItems:'center',flexWrap:'wrap',maxWidth:'100%'}}><Tag label={mode==='Glow'?'GLOW = RECOMMENDATIONS':'PINS = INDIVIDUAL PLACES'}/><Text style={[styles.body,{fontSize:13}]}>Demo data · Map © OpenStreetMap contributors</Text></View>
    <Button label="Import a place +" active={false} onPress={()=>router.push('/inbox')}/>
   </View>
   {picked?<View style={[styles.card,{flexDirection:'row',flexWrap:'wrap',alignItems:'stretch',gap:0}]}>
-    <View style={[styles.column,{flexGrow:1,flexBasis:250}]}><Photo source={images[picked.id]||images.thailand} height={238}/></View>
+    <View style={[styles.column,{flexGrow:1,flexBasis:250}]}>{isPrivatePlace(picked)?<View style={{height:180,backgroundColor:c.surface,alignItems:'center',justifyContent:'center'}}><Ionicons name="location-outline" color={c.green} size={50}/><Text style={styles.body}>Private pin</Text></View>:<Photo source={images[picked.id]||images.thailand} height={238}/>}</View>
     <View style={[styles.column,{flexGrow:2,flexBasis:260,padding:23,gap:11,justifyContent:'center'}]}>
      <Tag label={picked.category.toUpperCase()}/>
      <Text style={styles.heading}>{picked.name}</Text>
      <Text style={styles.body}>{picked.description}</Text>
-     <Text style={{fontSize:14,fontWeight:'900',color:c.green}}>{count(picked.id)} independent recommenders</Text>
+     <Text style={{fontSize:14,fontWeight:'900',color:c.green}}>{isPrivatePlace(picked)?'Your private pin':count(picked.id)+' independent recommenders'}</Text>
      <View style={{flexDirection:'row',flexWrap:'wrap',gap:9}}>
       <Button label="Explore this place ↗" onPress={()=>visit(picked.id)}/>
       <Button label={s.saved.includes(picked.id)?'Saved ✓':'Save place +'} active={false} onPress={()=>s.toggle('saved',picked.id)}/>
@@ -119,10 +125,10 @@ export default function Map(){
   <SectionTitle label={'A closer look at '+destination} sub="Tap any destination card to reveal it on the map, then dive into its stories."/>
   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:15,paddingVertical:4}}>
    {data.map(p=><Pressable key={p.id} accessibilityRole="button" accessibilityLabel={'Select '+p.name+' on map'} onPress={()=>S(p.id)} style={{width:245,borderBottomWidth:2,borderBottomColor:selected===p.id?c.green:c.line,overflow:'hidden',gap:9}}>
-    <Photo source={images[p.id]||images.thailand} height={157}>
+    {isPrivatePlace(p)?<View style={{height:157,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',gap:5}}><Ionicons name="location-outline" size={38} color={c.green}/><Text style={styles.body}>Private pin</Text></View>:<Photo source={images[p.id]||images.thailand} height={157}>
      <View style={{padding:11}}><Tag label={p.category.toUpperCase()} dark/></View>
-    </Photo>
-    <View style={{paddingBottom:12,gap:6}}><Text style={{fontSize:17,fontWeight:'900',color:c.dark}}>{p.name}</Text><Text style={{fontSize:14,color:c.muted}}>{count(p.id)} independent recommendations</Text><Text style={{fontSize:14,fontWeight:'800',color:c.green}}>Reveal on map  ↗</Text></View>
+    </Photo>}
+    <View style={{paddingBottom:12,gap:6}}><Text style={{fontSize:17,fontWeight:'900',color:c.dark}}>{p.name}</Text><Text style={{fontSize:14,color:c.muted}}>{isPrivatePlace(p)?'Private location':count(p.id)+' independent recommendations'}</Text><Text style={{fontSize:14,fontWeight:'800',color:c.green}}>Reveal on map  ↗</Text></View>
    </Pressable>)}
   </ScrollView>
   {data.length===0?<View style={styles.section}><Text style={styles.heading}>Your map is waiting to be made.</Text><Text style={styles.body}>No places match these filters yet. Explore all contributors or save your first location.</Text><Button label="Show all recommendations" onPress={()=>{C('All');F('Everyone')}}/></View>:null}

@@ -4,6 +4,7 @@ import {router,useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {people} from '../../src/data';
 import {useWander} from '../../src/store';
+import {isPrivatePlace} from '../../src/discovery';
 import {Screen,styles,Button,PlaceCard,Photo,Tag,BrandHeader,SectionTitle,c,TextAction} from '../../src/ui';
 import {images} from '../../src/media';
 
@@ -30,6 +31,11 @@ export default function PlaceDetail(){
  const p=s.places.find(x=>x.id===id);
  const [showAll,ShowAll]=useState(false);
  if(!p)return <Screen><BrandHeader/><Text style={styles.title}>Place not found</Text><Button label="Back to Discover" onPress={()=>router.push('/discover')}/></Screen>;
+ if(isPrivatePlace(p)){
+  const imports=s.inbox.filter(i=>i.placeId===p.id&&i.sourceUrl);
+  return <Screen><BrandHeader/><Tag label="YOUR PRIVATE PIN"/><Text style={styles.title}>{p.name}</Text><Text style={styles.body}>{p.destination} · {p.category}</Text><View style={[styles.section,{gap:12}]}><Text style={styles.heading}>Your confirmed location</Text><Text style={styles.body}>{p.lat.toFixed(5)}, {p.lon.toFixed(5)}</Text><Button label="View on my map" onPress={()=>router.push({pathname:'/map',params:{destination:p.destination,place:p.id,source:'My Wander'}})}/><Button label="Get directions ↗" active={false} onPress={()=>Linking.openURL('https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lon).catch(()=>{})}/><Button label="Add to trip" onPress={()=>router.push({pathname:'/trips',params:{place:p.id}})}/><TextAction label="Add to collection" onPress={()=>router.push({pathname:'/mine',params:{tab:'Collections',place:p.id}})}/><Button label={s.saved.includes(p.id)?'Remove saved place':'Save this place'} active={false} onPress={()=>s.toggle('saved',p.id)}/></View>
+  {imports.length?<View style={styles.section}><SectionTitle label="Original discoveries" sub="The source stays attached to this private location." />{imports.map(i=><TextAction key={i.id} label={'Original '+i.platform+' post ↗'} icon="open-outline" onPress={()=>Linking.openURL(i.sourceUrl).catch(()=>{})}/>)}</View>:null}<Button label="Back to Discovery Inbox" active={false} onPress={()=>router.push('/inbox')}/></Screen>;
+ }
  const r=s.recs.filter(x=>x.placeId===p.id);
  const near=s.places.filter(x=>x.id!==p.id&&x.destination===p.destination);
  const story=notes[p.id]||{eyebrow:'THE WANDER EDIT',line:'Go beyond the familiar.',details:p.description};

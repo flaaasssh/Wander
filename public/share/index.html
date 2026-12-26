@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Save to WANDER</title><style>
+:root{color-scheme:dark;background:#17191a;color:#f8f3ec;font:16px/1.55 system-ui,sans-serif}body{margin:0;padding:40px 22px}main{max-width:480px;margin:auto}h1{font:38px/1.15 Georgia,serif;margin:24px 0 12px}strong{font-size:23px;letter-spacing:1px}a{color:#f4c7a8;font-weight:700}p{color:#d7d1c9}textarea{width:100%;box-sizing:border-box;background:#242626;color:#f8f3ec;border:1px solid #494744;border-radius:8px;min-height:100px;padding:12px;font:inherit}button{font:inherit;font-weight:700;background:#f4c7a8;color:#231b17;border:0;border-radius:24px;min-height:48px;padding:12px 20px;cursor:pointer}
+</style></head>
+<body><main><strong>WANDER.</strong><h1>Save your discovery.</h1><p id="message" role="status">Opening your Discovery Inbox…</p><textarea id="payload" readonly hidden aria-label="Shared text"></textarea><p><a href="../inbox/">Open Discovery Inbox</a></p><noscript><p>Enable JavaScript to receive a shared discovery, or copy and paste the link into the inbox.</p></noscript></main>
+<script>
+(function(){
+ const message=document.getElementById('message'), payload=document.getElementById('payload');
+ const fragment=location.hash;
+ if(!fragment.startsWith('#wander-share=')){message.textContent='Share a link using the Save to WANDER shortcut, or paste it in your inbox.';return;}
+ let raw='';
+ try{raw=decodeURIComponent(fragment.slice('#wander-share='.length)).trim();}catch{message.textContent='This share could not be decoded. Copy the original link and paste it in the inbox.';return;}
+ if(!raw||raw.length>4000){message.textContent='This share is empty or too long. Share the original link or a shorter note.';return;}
+ try{
+   sessionStorage.setItem('wander-share-pending-v1',raw);
+   // The input lives in the fragment, not the HTTP request. Remove it from the URL.
+   history.replaceState(null,'',location.pathname+location.search);
+   location.replace('../inbox/');
+ }catch{
+   message.textContent='Browser storage is unavailable. Copy this shared text, then paste it into the inbox.';
+   payload.hidden=false;payload.value=raw;
+ }
+})();
+</script></body>
+</html>
