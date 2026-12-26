@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useState} from 'react';
 import {Text,View,TextInput,Share,Platform,Linking} from 'react-native';
 import {useLocalSearchParams,router} from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Screen,BrandHeader,Button,Input,SectionTitle,Tag,Photo,c,styles} from '../src/ui';
+import {Screen,BrandHeader,Button,Input,SectionTitle,Tag,Photo,c,styles,FilterRail} from '../src/ui';
 import {cloud,useCloud,check,site} from '../src/cloud';
 import {images} from '../src/media';
 import {useWander} from '../src/store';
@@ -13,7 +13,7 @@ type Member={user_id:string;role:string;display_name:string};
 type Vote={item_id:string;user_id:string};
 type LocalTrip={id:string;name:string;start:string;end:string;ideas?:{name:string;placeId:string;sourceUrl:string;day?:string}[];bookings:{name:string;start:string;end:string;confirmed:boolean}[]};
 const validDate=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
-const card=[styles.card,{padding:18,gap:12}];
+const card=[styles.section,{gap:12}];
 function Secret({value,change,label}:{value:string;change:(v:string)=>void;label:string}){
  return <TextInput style={styles.input} placeholder={label} placeholderTextColor={c.muted} accessibilityLabel={label} secureTextEntry autoCapitalize="none" value={value} onChangeText={change}/>;
 }
@@ -24,7 +24,7 @@ function Account(){
  async function run(fn:()=>Promise<void>){Q(true);S('');try{await fn()}catch(e){S(e instanceof Error?e.message:'Please try again.')}finally{Q(false)}}
  return <View style={card}><SectionTitle label={recovery?'Choose a new password':session?'Your account':'Travel together'} sub={session?session.user.email:'Create your private WANDER account to share trips with friends.'}/>
  {recovery?<><Secret value={password} change={P} label="New password"/><Button label="Update password" disabled={busy||password.length<8} onPress={()=>void run(async()=>{check(await cloud.auth.updateUser({password}));P('');finishRecovery();S('Password updated.')})}/></>:session?<><Input value={name} onChangeText={N} placeholder="Display name"/><Input value={bio} onChangeText={B} placeholder="Travel bio"/><Button label="Save profile" disabled={busy||!name.trim()} onPress={()=>void run(async()=>{check(await cloud.from('profiles').upsert({id:session.user.id,display_name:name.trim().slice(0,80),bio:bio.slice(0,500)}));S('Profile saved.')})}/><Button label="Import guest saved places" active={false} disabled={busy} onPress={()=>void run(async()=>{const n=await store.importGuestSaves();S(n+" guest saved places copied to your account.")})}/><Button label="Sign out" active={false} disabled={busy} onPress={()=>void run(async()=>{check(await cloud.auth.signOut());P('');N('');B('')})}/></>:<>
- <View style={styles.row}>{['Login','Register','Reset password'].map(x=><Button key={x} label={x} active={mode===x} onPress={()=>{M(x);S('')}}/>)}</View>
+ <FilterRail items={['Login','Register','Reset password']} value={mode} onChange={x=>{M(x);S('')}}/>
  <TextInput style={styles.input} value={email} onChangeText={E} placeholder="Email address" accessibilityLabel="Email address" placeholderTextColor={c.muted} autoCapitalize="none" keyboardType="email-address" autoComplete="email"/>
  {mode!=='Reset password'?<Secret value={password} change={P} label="Password"/>:null}
  <Button label={mode==='Login'?'Sign in':mode==='Register'?'Create account':'Send reset email'} disabled={busy||!email.includes('@')||(mode!=='Reset password'&&password.length<8)} onPress={()=>void run(async()=>{
@@ -74,7 +74,7 @@ function Workspace({user}:{user:string}){
  </View>
  <View style={styles.row}>{trips.map(t=><Button key={t.id} label={t.name} active={selected===t.id} disabled={busy} onPress={()=>{Q(t.id);A('Overview')}}/>)}</View>
  {trip?<><View style={styles.card}><Photo source={images.thailand} height={210}><View style={{padding:20,gap:8,backgroundColor:c.scrim}}><Tag label={owner?'TRIP OWNER':canEdit?'CONTRIBUTOR':'VIEW ONLY'} dark/><Text style={[styles.heading,{fontSize:34}]}>{trip.name}</Text><Text style={styles.body}>{trip.start_date} – {trip.end_date}</Text></View></Photo><View style={{padding:16,flexDirection:'row',justifyContent:'space-between',gap:12}}>{[[shown.filter(x=>x.kind==='place').length,'Places'],[shown.filter(x=>x.kind==='hotel').length,'Stays'],[members.length,'Travellers']].map(([n,label])=><View key={label}><Text style={{fontSize:24,color:c.green}}>{n}</Text><Text style={styles.body}>{label}</Text></View>)}</View></View>
- <View style={styles.row}>{['Overview','Places','Itinerary','Bookings','People'].map(x=><Button key={x} label={x} active={tab===x} onPress={()=>A(x)}/>)}</View>
+ <FilterRail items={['Overview','Places','Itinerary','Bookings','People']} value={tab} onChange={A}/>
  {tab==='People'?<View style={card}><SectionTitle label="Travel crew"/>{members.map(m=><View key={m.user_id} style={{gap:6}}><Text style={styles.body}>{m.display_name}{m.user_id===user?' (you)':''} · {m.role}</Text>{owner&&m.role!=='owner'?<View style={styles.row}><Button label={m.role==='editor'?'Make viewer':'Make contributor'} active={false} disabled={busy} onPress={()=>void run(async()=>{check(await cloud.from('trip_members').update({role:m.role==='editor'?'viewer':'editor'}).eq('trip_id',trip.id).eq('user_id',m.user_id));await refresh()})}/><Button label='Remove member' active={false} disabled={busy} onPress={()=>void run(async()=>{check(await cloud.from('trip_members').delete().eq('trip_id',trip.id).eq('user_id',m.user_id));await refresh()})}/></View>:null}</View>)}
  {owner?<><View style={styles.row}>{['editor','viewer'].map(x=><Button key={x} label={x==='editor'?'Can contribute':'View only'} active={role===x} onPress={()=>R(x)}/>)}</View><Button label="Create invitation" disabled={busy} onPress={()=>void run(async()=>{const r=check(await cloud.from('trip_invites').insert({trip_id:trip.id,role}).select('token').single());C(r.token)})}/>{code?<><Text selectable style={styles.body}>{site+'?invite='+code}</Text><Text selectable style={styles.body}>Code: {code} · expires in 7 days</Text><Button label="Share invitation" onPress={()=>void run(async()=>{const link=site+'?invite='+code;if(Platform.OS==='web'){if(navigator.share)await navigator.share({title:'Join my WANDER trip',url:link});else if(navigator.clipboard){await navigator.clipboard.writeText(link);G('Invitation copied.')}else G('Select and copy the invitation link above.')}else await Share.share({message:link})})}/></>:null}</>:null}</View>:null}
  {['Overview','Places','Itinerary','Bookings'].includes(tab)?<>
