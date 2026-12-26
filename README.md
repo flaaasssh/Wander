@@ -26,7 +26,7 @@ No Apple Developer subscription is needed for the Safari/Shortcuts route. On an 
 
 1. In Apple Shortcuts, create a shortcut named Save to WANDER. Enable **Show in Share Sheet**, accepting URLs and Text.
 2. Add **URL Encode**, using Shortcut Input as its input.
-3. Add a **Text** action with `https://flaaasssh.github.io/Wander/share/#wander-share=` followed immediately by the URL Encoded Text variable.
+3. Add a **Text** action with `https://flaaasssh.github.io/Wander/share/index.html#wander-share=` followed immediately by the URL Encoded Text variable.
 4. Add **Open URLs**, using the Text action's output. Save the shortcut.
 5. In Instagram or TikTok, open the system share sheet and choose **Save to WANDER** when the source app exposes a URL or text. Safari opens the inbox with the shared content ready to import. If the shortcut is not offered by that app, Copy link and paste it in the inbox instead.
 

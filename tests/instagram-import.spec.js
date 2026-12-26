@@ -34,7 +34,7 @@ test('social source canonicalisation and evidence-based matching',()=>{
 test.use({...devices['iPhone SE'],defaultBrowserType:'chromium',viewport:{width:320,height:640}});
 test('iPhone shortcut handoff, explicit confirmation, duplicate and map save',async({page})=>{
  const shared='Sunset views #SilverBeach https://www.instagram.com/reel/TestReel42/?igsh=tracking';
- await page.goto('/share/#wander-share='+encodeURIComponent(shared));
+ await page.goto('/share/index.html#wander-share='+encodeURIComponent(shared));
  await expect(page.getByText('SHARED FROM YOUR SHORTCUT')).toBeVisible();
  await page.getByRole('button',{name:'Set up Instagram sharing on iPhone'}).click();
  await expect(page.getByText('Save to WANDER from Instagram',{exact:true})).toBeVisible();

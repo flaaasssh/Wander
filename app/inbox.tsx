@@ -8,7 +8,7 @@ import {captionText,creatorFromProfileLink,InboxItem,findPlaces,placeCandidates,
 import {categories} from '../src/data';
 
 const shareKey='wander-share-pending-v1';
-const shortcutPrefix='https://flaaasssh.github.io/Wander/share/#wander-share=';
+const shortcutPrefix='https://flaaasssh.github.io/Wander/share/index.html#wander-share=';
 const open=(url:string)=>{void Linking.openURL(url).catch(()=>{})};
 
 function ShareSetup(){
