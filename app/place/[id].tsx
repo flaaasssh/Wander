@@ -50,6 +50,7 @@ export default function PlaceDetail(){
    <Text style={{fontSize:mobile?19:23,color:c.muted,fontFamily:'serif',lineHeight:28}}>{story.line}</Text>
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:12,alignItems:'center'}}>
     <Pressable accessibilityRole="button" accessibilityLabel={saved?'Remove saved place':'Save this place'} onPress={()=>s.toggle('saved',p.id)} style={{backgroundColor:c.green,paddingVertical:14,paddingHorizontal:19,borderRadius:24,flexDirection:'row',alignItems:'center',gap:8}}><Ionicons name={saved?'bookmark':'bookmark-outline'} size={18} color={c.ink}/><Text style={{color:c.ink,fontWeight:'700'}}>{saved?'Saved to My Wander ✓':'Save to My Wander'}</Text></Pressable>
+    <TextAction label="Add to collection" icon="bookmark-outline" onPress={()=>router.push({pathname:"/mine",params:{tab:"Collections",place:p.id}})}/>
     <Pressable accessibilityRole="button" accessibilityLabel="Find this place on the map" onPress={goMap} style={{minHeight:44,justifyContent:'center'}}><Text style={{color:c.green,fontWeight:'700'}}>View on map ↗</Text></Pressable>
    </View>
   </View>
@@ -77,7 +78,7 @@ export default function PlaceDetail(){
   <View style={{flexDirection:'row',gap:13,flexWrap:'wrap'}}>
    {photos.slice(1).map((img,i)=><View key={i} style={[styles.column,{flexGrow:1,flexBasis:260,borderRadius:4,overflow:'hidden'}]}><Photo source={img} height={250}/></View>)}
   </View>
-  <Text style={[styles.body,{fontSize:11}]}>Editorial mood photography is illustrative and may not depict the exact property or location.</Text>
+  <Text style={[styles.body,{fontSize:13}]}>Editorial mood photography is illustrative and may not depict the exact property or location.</Text>
   <SectionTitle label="The people behind this place" sub="Explore individual voices rather than anonymous star ratings."/>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:14}}>
    {(showAll?r:r.slice(0,3)).map(rec=>{

@@ -33,7 +33,7 @@ function InboxCard({item}:{item:InboxItem}){
    </View>
    <Text style={styles.heading}>{item.title}</Text>
    <Text style={styles.body} numberOfLines={2}>{item.sourceText}</Text>
-   <Text style={{color:item.status==='saved'?c.green:c.muted,fontWeight:'800',fontSize:12}}>{item.status==='saved'?'✓ Saved to map':place?'Suggested match — confirm location':'Location not identified — review needed'}</Text>
+   <Text style={{color:item.status==='saved'?c.green:c.muted,fontWeight:'800',fontSize:14}}>{item.status==='saved'?'✓ Saved to map':place?'Suggested match — confirm location':'Location not identified — review needed'}</Text>
    {place?<Text style={styles.body}>Matched candidate: {place.name} · {place.destination}</Text>:null}
    <View style={styles.row}>
      {item.status==='saved'&&place?<Button label="Add to trip" active={false} onPress={()=>router.push({pathname:'/trips',params:{discovery:item.id}})}/>:null}
@@ -74,7 +74,7 @@ export default function Inbox(){
   {tab==='Inbox'?<><SectionTitle label="Recent discoveries" sub="Review shared places and follow creators from their Wander profile links."/>
     {s.inbox.length?s.inbox.map(item=><InboxCard key={item.id} item={item}/>):<View style={styles.section}><Text style={styles.heading}>Your next discovery starts anywhere.</Text><Text style={styles.body}>Save an Instagram Reel, a restaurant link, a beach guide or simply a note. The original source stays attached.</Text></View>}
   </>:<><SectionTitle label="Your collections" sub="Choose a trip or theme to organise your saved map favourites."/>
-     {s.collections.map(col=>{const saved=s.inbox.filter(i=>i.status==='saved'&&i.collectionIds.includes(col.id));return <View key={col.id} style={styles.section}><Text style={styles.heading}>{col.name}</Text><Text style={styles.body}>{saved.length} imported discoveries</Text>{saved.map(item=><Pressable key={item.id} onPress={()=>{if(item.placeId)router.push({pathname:'/place/[id]',params:{id:item.placeId}})}}><Text style={{fontWeight:'700',color:c.green}}>{s.places.find(p=>p.id===item.placeId)?.name||item.title} ↗</Text></Pressable>)}</View>})}
+     {s.collections.map(col=><View key={col.id} style={styles.section}><Text style={styles.heading}>{col.name}</Text><Text style={styles.body}>{col.placeIds.length} saved places</Text>{s.places.filter(p=>col.placeIds.includes(p.id)).map(p=><Text key={p.id} style={styles.body}>{p.name}</Text>)}<TextAction label={'Manage '+col.name} onPress={()=>router.push({pathname:'/mine',params:{tab:'Collections'}})}/></View>)}
      <View style={styles.section}><Text style={styles.heading}>Create a collection</Text><Input value={collectionName} onChangeText={CN} placeholder="e.g. Koh Samui 2027"/><Button label="Create collection" disabled={!collectionName.trim()} onPress={()=>{s.addCollection(collectionName);CN('')}}/></View>
    </>}
  </Screen>;

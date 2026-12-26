@@ -2,12 +2,13 @@ import React,{createContext,useContext,useState,useEffect,useRef} from 'react';
 import {cloud,useCloud,check} from './cloud';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {places as initial,seed,Place,Recommendation} from './data';
-import {Memory} from './journey';
+import {Memory,Trip,tripStorageKey} from './journey';
+import {Workspace,snapshot,equal,mergeWorkspace,validWorkspace} from './workspace';
 import {InboxItem,WanderCollection,defaultCollections,makeInboxItem} from './discovery';
-type State={places:Place[];recs:Recommendation[];saved:string[];history:string[];following:string[];inbox:InboxItem[];collections:WanderCollection[];dreams:string[];memories:Memory[]};
-const defaults:State={places:initial,recs:seed,saved:[],history:[],following:[],inbox:[],collections:defaultCollections,dreams:[],memories:[]};
+type State=Workspace&{baseline?:Workspace;places:Place[];recs:Recommendation[];saved:string[];history:string[];following:string[];inbox:InboxItem[];collections:WanderCollection[];dreams:string[];memories:Memory[]};
+const defaults:State={places:initial,recs:seed,saved:[],history:[],following:[],inbox:[],collections:defaultCollections,dreams:[],memories:[],trips:[]};
 const KEY='wander-v02'; // Preserve all existing local storage from v0.3.
-function upgrade(raw:any):State {
+function upgrade(raw:any,legacyTrips:Trip[]=[]):State {
  const valid=raw&&typeof raw==='object'?raw:{};
  return {...defaults,...valid,
    places:Array.isArray(valid.places)?valid.places:initial,
@@ -16,7 +17,9 @@ function upgrade(raw:any):State {
    history:Array.isArray(valid.history)?valid.history:[],
    following:Array.isArray(valid.following)?valid.following:[],
    inbox:Array.isArray(valid.inbox)?valid.inbox:[],
-   collections:Array.isArray(valid.collections)&&valid.collections.length?valid.collections:defaultCollections,
+   collections:(Array.isArray(valid.collections)?valid.collections:defaultCollections).map((col:any)=>({...col,placeIds:Array.isArray(col.placeIds)?col.placeIds:[...new Set((Array.isArray(valid.inbox)?valid.inbox:[]).filter((i:InboxItem)=>i.status==='saved'&&i.placeId&&i.collectionIds.includes(col.id)).map((i:InboxItem)=>i.placeId))]})),
+   trips:Array.isArray(valid.trips)?valid.trips:legacyTrips,
+   baseline:validWorkspace(valid.baseline)?valid.baseline:undefined,
    dreams:Array.isArray(valid.dreams)?valid.dreams:[],
    memories:Array.isArray(valid.memories)?valid.memories:[]};
 }
@@ -26,8 +29,42 @@ function useModel(user?:string){
  const [state,setState]=useState<State>(defaults);
  const [ready,setReady]=useState(false);
  const [error,setError]=useState('');
- useEffect(()=>{let live=true;AsyncStorage.getItem(key).then(async v=>{const local=v?upgrade(JSON.parse(v)):{...defaults};if(live)setState({...local});if(user){const rows=check(await cloud.from('personal_saves').select('place_id').eq('user_id',user));local.saved=rows.map(r=>r.place_id)}if(live)setState({...local})}).catch(()=>{if(live)setError('Could not load your discoveries. Reload to retry.')}).finally(()=>{if(live)setReady(true)});return()=>{live=false};},[]);
- useEffect(()=>{if(ready)AsyncStorage.setItem(key,JSON.stringify(state)).catch(()=>setError('Could not persist discoveries'))},[state,ready]);
+ const ref=useRef(state);ref.current=state;
+ const persisted=useRef(false),syncLock=useRef(false);
+ const [syncBusy,setSyncBusy]=useState(false),[syncMessage,setSyncMessage]=useState('');
+ useEffect(()=>{let live=true;(async()=>{
+  try{const [raw,tripRaw]=await Promise.all([AsyncStorage.getItem(key),AsyncStorage.getItem(tripStorageKey(user))]);const legacy=tripRaw?JSON.parse(tripRaw):[];if(!Array.isArray(legacy))throw Error('Invalid trips');const local=upgrade(raw?JSON.parse(raw):{},legacy);if(!live)return;persisted.current=true;setState(local);
+   if(user){const rows=check(await cloud.from('personal_saves').select('place_id').eq('user_id',user));if(live)setState(s=>({...s,saved:rows.map(r=>r.place_id)}))}
+  }catch{if(live)setError('Could not fully load your travel space. Reload to retry.')}
+  finally{if(live)setReady(true)}
+ })();return()=>{live=false}},[]);
+ useEffect(()=>{if(ready&&persisted.current)Promise.all([AsyncStorage.setItem(key,JSON.stringify(state)),AsyncStorage.setItem(tripStorageKey(user),JSON.stringify(state.trips))]).catch(()=>setError('Could not persist your travel space'))},[state,ready]);
+ const syncWorkspace=async()=>{
+  if(!user||!ready||!persisted.current||syncLock.current)return;
+  syncLock.current=true;setSyncBusy(true);setSyncMessage('Checking your private cloud workspace…');
+  try{
+   const local=snapshot(ref.current),base=ref.current.baseline??snapshot(defaults);
+   const row=check(await cloud.from('personal_workspace').select('revision,payload').eq('user_id',user).maybeSingle());
+   if(row&&!validWorkspace(row.payload))throw Error('Cloud data could not be validated. No changes were made.');
+   const merged=row?mergeWorkspace(base,local,row.payload):local;
+   if(!equal(local,snapshot(ref.current)))throw Error('Your workspace changed while syncing. Please try again.');
+   if(row){if(!equal(merged,row.payload)){
+    const result=check(await cloud.from('personal_workspace').update({payload:merged,revision:row.revision+1,updated_at:new Date().toISOString()}).eq('user_id',user).eq('revision',row.revision).select('revision').maybeSingle());
+    if(!result)throw Error('Another device synced first. Please try again.');
+   }}else check(await cloud.from('personal_workspace').insert({user_id:user,payload:merged}));
+   if(!equal(local,snapshot(ref.current)))throw Error('Your local changes were preserved. Please sync again.');
+   setState(s=>equal(snapshot(s),local)?{...s,...merged,baseline:merged}:s);
+   setSyncMessage('Private travel space synced.');
+  }catch(e){setSyncMessage(e instanceof Error?e.message:'Sync unavailable. Your local data is safe.')}
+  finally{syncLock.current=false;setSyncBusy(false)}
+ };
+ const importGuestWorkspace=async()=>{
+  if(!user||!ready||syncLock.current)return;
+  syncLock.current=true;setSyncBusy(true);
+  try{const [raw,trips]=await Promise.all([AsyncStorage.getItem(KEY),AsyncStorage.getItem(tripStorageKey())]);const guest=upgrade(raw?JSON.parse(raw):{},trips?JSON.parse(trips):[]);const current=snapshot(ref.current);const merged=mergeWorkspace(snapshot(defaults),current,snapshot(guest));if(!equal(current,snapshot(ref.current)))throw Error('Your workspace changed. Try again.');setState(s=>({...s,...merged}));setSyncMessage('Guest trips and lists copied. Sync now to save them to your account.')}
+  catch(e){setSyncMessage(e instanceof Error?e.message:'Could not import guest data.')}
+  finally{syncLock.current=false;setSyncBusy(false)}
+ };
  const changeSave=(id:string,force?:boolean)=>{if(!user)return;pending.current=pending.current.then(async()=>{const rows=check(await cloud.from('personal_saves').select('place_id').eq('user_id',user).eq('place_id',id));const add=force??!rows.length;if(add)check(await cloud.from('personal_saves').upsert({user_id:user,place_id:id},{onConflict:'user_id,place_id',ignoreDuplicates:true}));else check(await cloud.from('personal_saves').delete().eq('user_id',user).eq('place_id',id));const all=check(await cloud.from('personal_saves').select('place_id').eq('user_id',user));setState(s=>({...s,saved:all.map(r=>r.place_id)}))}).catch(e=>setError(e.message||'Could not sync saved place'));};
  const toggle=(key:'saved'|'following',id:string)=>{if(key==='saved'&&user){changeSave(id);return}setState(s=>({...s,[key]:s[key].includes(id)?s[key].filter(x=>x!==id):[...s[key],id]}))};
  useEffect(()=>{if(!user||!ready)return;let live=true;const timer=setInterval(()=>{pending.current=pending.current.then(async()=>{const rows=check(await cloud.from('personal_saves').select('place_id').eq('user_id',user));if(live)setState(s=>({...s,saved:rows.map(r=>r.place_id)}))}).catch(()=>{})},15000);return()=>{live=false;clearInterval(timer)}},[ready,user]);
@@ -43,12 +80,16 @@ function useModel(user?:string){
    setState(s=>{
      const item=s.inbox.find(i=>i.id===id);if(!item||!s.places.some(p=>p.id===placeId))return s;
      return {...s,saved:user||s.saved.includes(placeId)?s.saved:[...s.saved,placeId],
+       collections:s.collections.map(col=>col.id===collectionId?{...col,placeIds:[...new Set([...col.placeIds,placeId])]}:col),
        inbox:s.inbox.map(i=>i.id===id?{...i,placeId,status:'saved' as const,collectionIds:[...new Set([...i.collectionIds,...(collectionId?[collectionId]:[])])]}:i)};
    });
  };
- const addCollection=(name:string)=>{const clean=name.trim().slice(0,60);if(!clean)return;setState(s=>s.collections.some(x=>x.name.toLowerCase()===clean.toLowerCase())?s:{...s,collections:[...s.collections,{id:'collection-'+Date.now().toString(36),name:clean,createdAt:new Date().toISOString()}]});};
+ const addCollection=(name:string)=>{const clean=name.trim().slice(0,60);if(!clean)return;setState(s=>s.collections.some(x=>x.name.toLowerCase()===clean.toLowerCase())?s:{...s,collections:[...s.collections,{id:'collection-'+Date.now().toString(36),name:clean,createdAt:new Date().toISOString(),placeIds:[]}]});};
  const importGuestSaves=async()=>{if(!user)return 0;const raw=await AsyncStorage.getItem(KEY);const guest=raw?upgrade(JSON.parse(raw)):defaults;const ids=guest.saved.filter(id=>state.places.some(p=>p.id===id));if(ids.length)check(await cloud.from('personal_saves').upsert(ids.map(place_id=>({user_id:user,place_id})),{onConflict:'user_id,place_id',ignoreDuplicates:true}));const all=check(await cloud.from('personal_saves').select('place_id').eq('user_id',user));setState(s=>({...s,saved:all.map(r=>r.place_id)}));return ids.length;};
- return {...state,ready,error,toggle,importGuestSaves,importShare,updateInbox,saveInbox,addCollection,
+ return {...state,ready,error,syncBusy,syncMessage,syncWorkspace,importGuestWorkspace,updateTrips:(fn:(old:Trip[])=>Trip[])=>setState(s=>({...s,trips:fn(s.trips)})),
+   setCollectionPlace:(id:string,placeId:string,add:boolean)=>setState(s=>({...s,collections:s.collections.map(col=>col.id===id?{...col,placeIds:add?[...new Set([...col.placeIds,placeId])]:col.placeIds.filter(p=>p!==placeId)}:col),inbox:add?s.inbox:s.inbox.map(i=>i.placeId===placeId?{...i,collectionIds:i.collectionIds.filter(c=>c!==id)}:i)})),
+   renameCollection:(id:string,name:string)=>setState(s=>({...s,collections:s.collections.map(col=>col.id===id&&name.trim()&&!s.collections.some(other=>other.id!==id&&other.name.toLowerCase()===name.trim().toLowerCase())?{...col,name:name.trim().slice(0,60)}:col)})),
+   toggle,importGuestSaves,importShare,updateInbox,saveInbox,addCollection,
    toggleDream:(name:string)=>setState(s=>({...s,dreams:s.dreams.includes(name)?s.dreams.filter(x=>x!==name):[...s.dreams,name]})),
    saveMemory:(memory:Memory)=>setState(s=>({...s,memories:[...s.memories.filter(m=>m.placeId!==memory.placeId||m.day!==memory.day),memory]})),
    removeMemory:(placeId:string,day:string)=>setState(s=>({...s,memories:s.memories.filter(m=>m.placeId!==placeId||m.day!==day)})),
