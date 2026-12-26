@@ -31,3 +31,15 @@ test('personal trip opens directly with its itinerary and progressive booking ed
  await expect(page.getByPlaceholder('Trip name',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
+test('desktop uses a focused split composition and no duplicate navigation bar',async({page})=>{
+ await page.setViewportSize({width:1280,height:900});
+ await page.goto('/trips');
+ await expect(page.getByText('My Trips',{exact:true})).toBeVisible();
+ await expect(page.getByTestId('nav-home')).toBeHidden();
+ await expect(page.getByRole('button',{name:'My Profile',exact:true})).toBeVisible();
+ const field=page.getByPlaceholder('Trip name',{exact:true});
+ await expect(field).toBeVisible();
+ const width=(await field.boundingBox()).width;
+ expect(width).toBeGreaterThan(300);
+ expect(width).toBeLessThan(700);
+});

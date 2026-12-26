@@ -58,13 +58,14 @@ function PersonalTrips({storageKey:key}:{storageKey:string}){
  const shortlist=places.filter(p=>saved.includes(p.id)&&!ideas.some(i=>i.placeId===p.id));
  if(!ready)return <Text style={styles.body}>{error||'Loading trips…'}</Text>;
  return <View style={{gap:30}}>
-  <View style={{flexDirection:'row',gap:wide?40:16,alignItems:'center'}}>
-   <View style={{flex:1,minWidth:0,gap:8}}>
+  <View style={{flexDirection:'row',gap:wide?56:16,alignItems:wide&&!trips.length?'stretch':'center'}}>
+   <View style={{flex:wide&&!trips.length?1.15:1,minWidth:0,gap:8,justifyContent:'center'}}>
     <Text style={[styles.title,{fontSize:wide?62:43,lineHeight:wide?68:48}]}>My Trips</Text>
     <Text style={[styles.body,{maxWidth:440,fontSize:15}]}>{trips.length?'Everything you’re looking forward to, in one place.':'A place for your next adventure.'}</Text>
     <TextAction label="Plan together in Collab" onPress={()=>router.push('/collab')} icon="people-outline"/>
+    {wide&&!trips.length&&creating?<View style={[line,{marginTop:18,gap:20}]}><Text style={styles.heading}>Plan your first trip</Text>{fields(form,F)}{err('trip')}<Button label="Create trip" onPress={addTrip}/></View>:null}
    </View>
-   <View style={{width:wide?210:100,borderRadius:4,overflow:'hidden'}}><Photo source={images.suitcase} height={wide?150:112}/></View>
+   <View style={{width:wide&&!trips.length?undefined:wide?210:100,flex:wide&&!trips.length?1:undefined,borderRadius:4,overflow:'hidden'}}><Photo source={images.suitcase} height={wide&&!trips.length?440:wide?150:112}/></View>
   </View>
   {trips.length?<View style={line}>
    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12}}><Text style={styles.heading}>Your adventures</Text><TextAction label={creating?'Close new trip':'New trip'} icon={creating?'close-outline':'add-outline'} onPress={()=>{Create(!creating);E('')}}/></View>
@@ -73,7 +74,7 @@ function PersonalTrips({storageKey:key}:{storageKey:string}){
     <View style={{flex:1,minWidth:0,gap:3}}><Text style={{fontSize:17,color:selected===t.id?c.dark:c.muted,fontWeight:selected===t.id?'700':'500'}}>{t.name}</Text><Text style={[styles.body,{fontSize:12}]}>{range(t.start,t.end)}</Text></View><Text style={{color:c.gold,fontSize:11}}>{tripPhase(t,localDay())}</Text><Ionicons name="chevron-forward" size={19} color={c.muted}/>
    </Pressable>)}
   </View>:null}
-  {creating?<View style={line}><Text style={styles.heading}>{trips.length?'Plan another trip':'Plan your first trip'}</Text>{fields(form,F)}{err('trip')}<Button label="Create trip" onPress={addTrip}/></View>:null}
+  {creating&&(!wide||trips.length>0)?<View style={[line,{maxWidth:wide?620:undefined}]}><Text style={styles.heading}>{trips.length?'Plan another trip':'Plan your first trip'}</Text>{fields(form,F)}{err('trip')}<Button label="Create trip" onPress={addTrip}/></View>:null}
   {place?<View style={line}><Text style={styles.eyebrow}>Add to itinerary</Text><View style={{flexDirection:'row',alignItems:'center',gap:14}}><View style={{width:70,borderRadius:4,overflow:'hidden'}}><Photo source={images[place.id]||images.hero} height={70}/></View><View style={{flex:1,gap:4}}><Text style={styles.heading}>{place.name}</Text><Text style={styles.body}>{place.destination}</Text></View></View>{trip?<Button label={alreadyAdded?'✓ Added to '+trip.name:'Add idea to '+trip.name} disabled={alreadyAdded} onPress={()=>addIdea()}/>:<Text style={styles.body}>Choose or create a trip to add this discovery.</Text>}</View>:null}
   {trip?<View style={{gap:28}}>
    <View style={[line,{gap:9}]}>

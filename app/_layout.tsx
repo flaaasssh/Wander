@@ -1,4 +1,5 @@
 import {Tabs} from 'expo-router';
+import {Platform,useWindowDimensions} from 'react-native';
 import {StatusBar} from 'expo-status-bar';
 import {Ionicons} from '@expo/vector-icons';
 import {Provider} from '../src/store';
@@ -9,11 +10,12 @@ import {c} from '../src/ui';
 
 const icon=(name:React.ComponentProps<typeof Ionicons>['name'])=>({color,size}:{color:string;size:number})=><Ionicons name={name} color={color} size={size}/>;
 export default function Layout(){
+ const {width}=useWindowDimensions();const desktop=Platform.OS==='web'&&width>=1024;
  return <ShareRoot><CloudProvider><Provider><StatusBar style="light"/><ShareReceiver/>
   <Tabs screenOptions={{
    headerShown:false,sceneStyle:{backgroundColor:c.cream},
    tabBarActiveTintColor:c.green,tabBarInactiveTintColor:c.muted,
-   tabBarStyle:{minHeight:65,paddingTop:7,backgroundColor:c.surface,borderTopColor:c.line,borderTopWidth:1,elevation:0},
+   tabBarStyle:{display:desktop?'none':'flex',minHeight:65,paddingTop:7,backgroundColor:c.surface,borderTopColor:c.line,borderTopWidth:1,elevation:0},
    tabBarLabelStyle:{fontSize:10,fontWeight:'700',letterSpacing:.1},
    tabBarHideOnKeyboard:true,
   }}>
