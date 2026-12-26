@@ -29,7 +29,8 @@
           },
           "androidIntentFilters": [
             "text/*"
-          ]
+          ],
+          "iosShareExtensionName": "Save to WANDER"
         }
       ]
     ]

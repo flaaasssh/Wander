@@ -5,6 +5,7 @@ import {Ionicons} from '@expo/vector-icons';
 import {useWander} from './store';
 import {Place} from './data';
 import {images} from './media';
+import {isPrivatePlace} from './discovery';
 
 // Shared studio palette, with warm highlights against neutral charcoal surfaces.
 export const c={
@@ -54,12 +55,12 @@ export function PlaceCard({p,compact=false}:{p:Place;compact?:boolean}){
  const s=useWander();const {width}=useWindowDimensions();const n=s.count(p.id);const saved=s.saved.includes(p.id);
  return <View style={{position:'relative',borderBottomWidth:1,borderBottomColor:c.line,paddingBottom:16}}>
   <Pressable accessibilityRole="button" accessibilityLabel={'Open '+p.name} onPress={()=>{s.visit(p.id);router.push({pathname:'/place/[id]',params:{id:p.id}})}} style={{flexDirection:compact?'row':'column',gap:compact?12:12,alignItems:compact?'center':'stretch',minWidth:0}}>
-   <View style={{width:compact?(width<420?86:110):undefined,borderRadius:4,overflow:'hidden',backgroundColor:c.deep}}><Photo source={images[p.id]||images.thailand} height={compact?112:245}/></View>
+   <View style={{width:compact?(width<420?86:110):undefined,borderRadius:4,overflow:'hidden',backgroundColor:c.deep}}>{isPrivatePlace(p)?<View style={{height:compact?112:245,backgroundColor:c.surface,alignItems:'center',justifyContent:'center'}}><Ionicons name="location-outline" size={compact?29:45} color={c.green}/></View>:<Photo source={images[p.id]||images.thailand} height={compact?112:245}/>}</View>
    <View style={{flex:compact?1:undefined,minWidth:0,gap:5,paddingRight:0}}>
     <Text style={[styles.eyebrow,{letterSpacing:1.1}]}>{p.destination} · {p.category}</Text>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8}}><Text style={[styles.heading,{fontSize:compact?21:25,lineHeight:compact?26:30,flex:1}]}>{p.name}</Text>{!compact?<Ionicons name="arrow-up-outline" size={19} color={c.green} style={{transform:[{rotate:'45deg'}]}}/>:null}</View>
     <Text style={styles.body} numberOfLines={compact?3:2}>{p.description}</Text>
-    <Text style={{fontSize:14,color:c.green,fontWeight:'600'}}>{n} {n===1?'recommender':'recommenders'}</Text>
+    <Text style={{fontSize:14,color:c.green,fontWeight:'600'}}>{isPrivatePlace(p)?'Private pin':n+(n===1?' recommender':' recommenders')}</Text>
    </View>
   </Pressable>
   <Pressable accessibilityRole="button" accessibilityLabel={saved?'Remove saved place':'Save place'} onPress={()=>s.toggle('saved',p.id)} style={{position:'absolute',top:compact?8:12,left:compact?4:undefined,right:compact?undefined:12,width:44,height:44,borderRadius:22,backgroundColor:c.lime,alignItems:'center',justifyContent:'center'}}><Ionicons name={saved?'bookmark':'bookmark-outline'} color={c.ink} size={21}/></Pressable>

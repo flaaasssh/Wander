@@ -15,6 +15,10 @@ test('workspace merges disjoint edits, preserves deletions, rejects conflicting 
  expect(equal({a:1,b:2},{b:2,a:1})).toBe(true);
  expect(validWorkspace(local)).toBe(true);
  expect(validWorkspace({...local,trips:[{id:'bad'}]})).toBe(false);
+ const pin={id:'personal-test',name:'A pin',destination:'Bangkok',category:'Experiences',lat:13.75,lon:100.5,description:'Private pin'};
+ expect(validWorkspace({...local,customPlaces:[pin]})).toBe(true);
+ expect(mergeWorkspace(base,{...local,customPlaces:[pin]},remote).customPlaces).toEqual([pin]);
+ expect(validWorkspace({...local,customPlaces:[{...pin,lat:95}]})).toBe(false);
 });
 test.use({...devices['iPhone SE'],defaultBrowserType:'chromium',viewport:{width:320,height:568}});
 test.describe('mobile collections',()=>{

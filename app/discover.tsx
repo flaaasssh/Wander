@@ -5,6 +5,7 @@ import {router,useLocalSearchParams} from 'expo-router';
 import {Screen,styles,BrandHeader,Input,Photo,SectionTitle,PlaceCard,Tag,CollectionBanner,Button,c,FilterRail,TextAction} from '../src/ui';
 import {useWander} from '../src/store';
 import {categories} from '../src/data';
+import {isPrivatePlace} from '../src/discovery';
 import {images} from '../src/media';
 
 export default function Discover(){
@@ -18,7 +19,8 @@ export default function Discover(){
  useEffect(()=>{if(destination&&s.places.some(p=>p.destination===destination)){D(destination);C('All');Q('')}},[destination]);
  const moods=[{title:'The coast is calling',subtitle:'Slow mornings, blue water',category:'Beaches',icon:'water-outline' as const},{title:'A room with a view',subtitle:'Stays worth escaping for',category:'Hotels',icon:'bed-outline' as const},{title:'After the golden hour',subtitle:'Tables, drinks and flavours',category:'Food & Drink',icon:'wine-outline' as const},{title:'Get a little lost',subtitle:'Streets and local experiences',category:'Experiences',icon:'trail-sign-outline' as const}];
  const chooseMood=(category:string)=>{C(category);D('All');Q('');};
- const places=s.places.filter(p=>(dest==='All'||p.destination===dest)&&(cat==='All'||p.category===cat)&&(p.name+' '+p.description+' '+p.destination).toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>s.count(b.id)-s.count(a.id));
+ const catalogue=s.places.filter(p=>!isPrivatePlace(p));
+ const places=catalogue.filter(p=>(dest==='All'||p.destination===dest)&&(cat==='All'||p.category===cat)&&(p.name+' '+p.description+' '+p.destination).toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>s.count(b.id)-s.count(a.id));
  const go=(destination:string)=>router.push({pathname:'/map',params:{destination}});
  const filtered=Boolean(q.trim()||dest!=='All'||cat!=='All');
  const results=<>
@@ -31,7 +33,7 @@ export default function Discover(){
   <View style={{gap:10}}>
     <Text style={[styles.title,{fontSize:mobile?38:56,lineHeight:mobile?43:62}]}>Find your next place.</Text>
     <Input search value={q} onChangeText={Q} placeholder="Search places or islands…"/>
-    <FilterRail items={['All',...new Set(s.places.map(p=>p.destination))]} value={dest} onChange={D} label="Destinations"/>
+    <FilterRail items={['All',...new Set(catalogue.map(p=>p.destination))]} value={dest} onChange={D} label="Destinations"/>
     <FilterRail items={categories} value={cat} onChange={C} label="Categories" wrap={width<450}/>
     <View style={{flexDirection:'row',flexWrap:'wrap',columnGap:20,rowGap:0}}>
      <TextAction label="Save a social find" icon="bookmark-outline" onPress={()=>router.push('/inbox')}/>
