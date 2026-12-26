@@ -46,8 +46,8 @@ test('iPhone shortcut handoff, explicit confirmation, duplicate and map save',as
  await expect(page.getByText('Recent discoveries')).toBeVisible();
  await page.getByRole('button',{name:'Import to my inbox →'}).click();
  await expect(page.getByText('Suggested match — confirm location')).toBeVisible();
- await expect(page.getByRole('button',{name:'Save place to my map'})).toBeEnabled();
- await page.getByRole('button',{name:'Save place to my map'}).click();
+ await expect(page.getByRole('button',{name:'Confirm and save Silver Beach',exact:true})).toBeEnabled();
+ await page.getByRole('button',{name:'Confirm and save Silver Beach',exact:true}).click();
  await expect(page.getByText('✓ Saved to map')).toBeVisible();
  await expect(input).toHaveValue('');
  await page.reload();

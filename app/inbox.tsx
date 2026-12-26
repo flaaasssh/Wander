@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Text,View,TextInput,Pressable,Linking,Platform} from 'react-native';
+import {Text,View,TextInput,Pressable,Linking,Platform,Keyboard} from 'react-native';
 import {router,useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {useWander} from '../src/store';
@@ -72,12 +72,13 @@ function InboxCard({item,focused,autoReview}:{item:InboxItem;focused:boolean;aut
  return <View style={styles.section}>
    <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}>
      <View style={{flexDirection:'row',alignItems:'center',gap:8}}>{item.platform==='Instagram'?<Ionicons name="logo-instagram" size={23} color={c.green}/>:item.platform==='TikTok'?<Ionicons name="logo-tiktok" size={23} color={c.green}/>:<Ionicons name="link-outline" size={22} color={c.green}/>}<Tag label={item.platform.toUpperCase()}/></View>
-     <Text style={[styles.body,{fontSize:14}]}>{new Date(item.createdAt).toLocaleDateString()}</Text>
+     <Text style={[styles.body,{fontSize:14}]}>{new Date(item.createdAt).toLocaleDateString('en-GB')}</Text>
    </View>
    <Text style={styles.heading}>{item.status==='saved'&&place?place.name:item.title}</Text>
    {caption?<><Text style={styles.body} numberOfLines={full?undefined:3}>{caption}</Text>{caption.length>130?<TextAction label={full?'Show less':'Read shared text'} onPress={()=>F(!full)}/>:null}</>:<Text style={styles.body}>{item.sourceUrl?'Link saved. No location or caption was provided by the sharing app.':'Shared note'}</Text>}
    <Text style={{color:item.status==='saved'?c.green:c.muted,fontWeight:'800',fontSize:14}}>{item.status==='saved'?'✓ Saved to map':place?'Suggested match — confirm location':candidates.length>1?'Multiple places mentioned — choose one':'Location not identified — review needed'}</Text>
    {place?<Text style={styles.body}>{item.status==='saved'?'Location':'Matched candidate'}: {place.name} · {place.destination}</Text>:null}
+   {focused&&autoReview&&item.status==='ready'&&item.placeId&&assigned?.id===item.placeId&&!custom?<View style={{gap:5}}><Button label={'Confirm and save '+assigned.name} onPress={save}/><Text style={[styles.body,{fontSize:14,lineHeight:20}]}>Save to {s.collections.find(col=>col.id===collectionId)?.name||'your map'} · Review below to change the location or collection.</Text></View>:null}
    <View style={styles.row}>
      <Button label={expand?'Close':'Review & save'} onPress={()=>X(!expand)}/>
      {item.sourceUrl?<Button label="Original post ↗" active={false} onPress={()=>open(item.sourceUrl)}/>:null}
@@ -129,22 +130,24 @@ export default function Inbox(){
   const result=s.importShare(input);
   if(result.status==='invalid'){N('Enter a link or some travel notes.');return}
   N(result.status==='added'?'Added to inbox — review the place below.':'This link is already in your inbox.');
-  J(result.id);A(fromShortcut);T('Inbox');B('All');
+  J(result.id);A(fromShortcut);T('Inbox');B('All');Keyboard.dismiss();
   if(fromShortcut){V(true);P(result.id)}else I('');
  }
  const unmatched=s.inbox.filter(i=>i.status!=='saved'&&!creatorFromProfileLink(i.sourceUrl)).length;
  const ordered=[...s.inbox].sort((a,b)=>Number(b.id===focus)-Number(a.id===focus));
- const visible=ordered.filter(i=>filter==='All'||(filter==='Needs review'?i.status!=='saved'&&!creatorFromProfileLink(i.sourceUrl):i.status==='saved'));
+ const focusedItem=autoReview&&tab==='Inbox'?s.inbox.find(i=>i.id===focus):undefined;
+ const visible=ordered.filter(i=>i.id!==focusedItem?.id).filter(i=>filter==='All'||(filter==='Needs review'?i.status!=='saved'&&!creatorFromProfileLink(i.sourceUrl):i.status==='saved'));
  return <Screen>
   <BrandHeader eyebrow="SAVE ANYWHERE · DISCOVER TOGETHER"/>
   <View style={{gap:8}}><Text style={styles.title}>Discovery Inbox.</Text>
   <Text style={styles.body}>Found somewhere special on Instagram or TikTok? Save the original post, confirm its location and add it to your next adventure.</Text></View>
+  {focusedItem?<View style={{gap:8}}><Tag label="YOUR SHARED DISCOVERY"/><InboxCard key={focusedItem.id} item={focusedItem} focused autoReview/><TextAction label="See all discoveries" onPress={()=>A(false)} icon="chevron-down-outline"/></View>:null}
   <View style={{gap:12}}>
     <View style={{flexDirection:'row',alignItems:'center',gap:10,flexWrap:'wrap'}}><Ionicons name="logo-instagram" size={26} color={c.green}/><Ionicons name="logo-tiktok" size={24} color={c.green}/><Text style={{color:c.dark,fontSize:16,fontWeight:'700'}}>Save from anywhere</Text></View>
-    {fromShortcut?<View style={{gap:4}}><Tag label="SHARED FROM YOUR SHORTCUT"/><Text style={styles.body}>Check the shared link below, then import it to your private inbox.</Text></View>:null}
+    {fromShortcut&&!saving?<View style={{gap:4}}><Tag label="SHARED FROM YOUR SHORTCUT"/><Text style={styles.body}>Check the shared link below, then import it to your private inbox.</Text></View>:null}
     <TextInput value={input} onChangeText={I} placeholder="Paste a link or travel note…" accessibilityLabel="Paste an Instagram / TikTok / YouTube link" placeholderTextColor={c.muted} autoCapitalize="none" autoCorrect={false} multiline maxLength={4000} style={[styles.input,{minHeight:80,textAlignVertical:'top',lineHeight:24}]}/>
     <Button label="Import to my inbox →" disabled={!input.trim()||saving} onPress={add}/>
-    {fromShortcut?<TextAction label="Discard shared input" disabled={saving} icon="close-outline" onPress={()=>{try{sessionStorage.removeItem(shareKey)}catch{}H(false);I('')}}/>:null}
+    {fromShortcut&&!saving?<TextAction label="Discard shared input" disabled={saving} icon="close-outline" onPress={()=>{try{sessionStorage.removeItem(shareKey)}catch{}H(false);I('')}}/>:null}
     {notice?<Text style={styles.body} accessibilityLiveRegion="polite">{notice}</Text>:null}
     <ShareSetup/>
     {Platform.OS!=='web'?<Text style={styles.body}>In the installed native build, choose WANDER from the system share sheet when the source app shares a URL or text.</Text>:null}
@@ -153,7 +156,7 @@ export default function Inbox(){
   <FilterRail items={['Inbox','Collections']} value={tab} onChange={x=>T(x as 'Inbox'|'Collections')}/><TextAction label="My saved places ↗" onPress={()=>router.push('/mine')}/>
   {tab==='Inbox'?<><SectionTitle label="Recent discoveries" sub="Keep the original source attached. Only confirmed locations become map pins."/>
     <FilterRail items={['All','Needs review','Saved']} value={filter} onChange={B} wrap/>
-    {visible.length?visible.map(item=><InboxCard key={item.id} item={item} focused={item.id===focus} autoReview={autoReview}/>):<View style={styles.section}><Text style={styles.heading}>{s.inbox.length?'Nothing in this view.':'Your next discovery starts anywhere.'}</Text><Text style={styles.body}>Save an Instagram Reel, a restaurant link, a beach guide or simply a note.</Text></View>}
+    {visible.length?visible.map(item=><InboxCard key={item.id} item={item} focused={item.id===focus} autoReview={false}/>):focusedItem?null:<View style={styles.section}><Text style={styles.heading}>{s.inbox.length?'Nothing in this view.':'Your next discovery starts anywhere.'}</Text><Text style={styles.body}>Save an Instagram Reel, a restaurant link, a beach guide or simply a note.</Text></View>}
   </>:<><SectionTitle label="Your collections" sub="Choose a trip or theme to organise your saved map favourites."/>
      {s.collections.map(col=><View key={col.id} style={styles.section}><Text style={styles.heading}>{col.name}</Text><Text style={styles.body}>{col.placeIds.length} saved places</Text>{s.places.filter(p=>col.placeIds.includes(p.id)).map(p=><Text key={p.id} style={styles.body}>{p.name}</Text>)}<TextAction label={'Manage '+col.name} onPress={()=>router.push({pathname:'/mine',params:{tab:'Collections'}})}/></View>)}
      <View style={styles.section}><Text style={styles.heading}>Create a collection</Text><Input value={collectionName} onChangeText={CN} placeholder="e.g. Koh Samui 2027"/><Button label="Create collection" disabled={!collectionName.trim()} onPress={()=>{s.addCollection(collectionName);CN('')}}/></View>
