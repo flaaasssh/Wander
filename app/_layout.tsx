@@ -15,8 +15,8 @@ export default function Layout(){
   <Tabs screenOptions={{
    headerShown:false,sceneStyle:{backgroundColor:c.cream},
    tabBarActiveTintColor:c.green,tabBarInactiveTintColor:c.muted,
-   tabBarStyle:{display:desktop?'none':'flex',minHeight:65,paddingTop:7,backgroundColor:c.surface,borderTopColor:c.line,borderTopWidth:1,elevation:0},
-   tabBarLabelStyle:{fontSize:10,fontWeight:'700',letterSpacing:.1},
+   tabBarStyle:{display:desktop?'none':'flex',minHeight:68,paddingTop:7,backgroundColor:c.surface,borderTopColor:c.line,borderTopWidth:1,elevation:0},
+   tabBarLabelStyle:{fontSize:12,fontWeight:'700',letterSpacing:.1},
    tabBarHideOnKeyboard:true,
   }}>
    <Tabs.Screen name="index" options={{title:'Home',tabBarButtonTestID:'nav-home',tabBarIcon:icon('home-outline')}}/>

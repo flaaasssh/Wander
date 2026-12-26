@@ -30,9 +30,9 @@ export default function Discover(){
   <BrandHeader/>
   <View style={{gap:10}}>
     <Text style={[styles.title,{fontSize:mobile?38:56,lineHeight:mobile?43:62}]}>Find your next place.</Text>
-    <Input search value={q} onChangeText={Q} placeholder="Search an island, beach, restaurant or stay…"/>
+    <Input search value={q} onChangeText={Q} placeholder="Search places or islands…"/>
     <FilterRail items={['All',...new Set(s.places.map(p=>p.destination))]} value={dest} onChange={D} label="Destinations"/>
-    <FilterRail items={categories} value={cat} onChange={C} label="Categories"/>
+    <FilterRail items={categories} value={cat} onChange={C} label="Categories" wrap={width<450}/>
     <View style={{flexDirection:'row',flexWrap:'wrap',columnGap:20,rowGap:0}}>
      <TextAction label="Save a social find" icon="bookmark-outline" onPress={()=>router.push('/inbox')}/>
      <TextAction label="Find travel creators" icon="people-outline" onPress={()=>router.push('/creators')}/>
@@ -49,9 +49,9 @@ export default function Discover(){
       <Pressable accessibilityRole="button" accessibilityLabel="Explore Koh Samui" onPress={()=>go('Koh Samui')} style={{flex:mobile?undefined:1.3,borderRadius:6,overflow:'hidden',minWidth:0}}>
         <Photo source={images.suitcase} height={mobile?305:450}>
           <View style={{flex:1,justifyContent:'flex-end',padding:24,backgroundColor:c.scrim}}>
-            <Text style={{color:c.lime,fontSize:10,letterSpacing:2,fontWeight:'700'}}>THE TRAVEL NOTES</Text>
+            <Text style={{color:c.lime,fontSize:12,letterSpacing:2,fontWeight:'700'}}>THE TRAVEL NOTES</Text>
             <Text style={{fontSize:mobile?32:42,fontFamily:'serif',lineHeight:mobile?38:46,color:'white'}}>Pack light.\nFeel more.</Text>
-            <Text style={{fontSize:12,color:'white',marginTop:8}}>Open the island edit ↗</Text>
+            <Text style={{fontSize:14,color:'white',marginTop:8}}>Open the island edit ↗</Text>
           </View>
         </Photo>
       </Pressable>
@@ -59,18 +59,18 @@ export default function Discover(){
         <Pressable accessibilityRole="button" accessibilityLabel="Explore Phuket" onPress={()=>go('Phuket')} style={{borderRadius:6,overflow:'hidden'}}>
           <Photo source={images.Phuket} height={mobile?225:220}>
             <View style={{flex:1,justifyContent:'flex-end',padding:20,backgroundColor:c.scrim}}>
-              <Text style={{color:c.lime,fontSize:10,letterSpacing:2,fontWeight:'700'}}>DESTINATION JOURNAL / 02</Text>
+              <Text style={{color:c.lime,fontSize:12,letterSpacing:2,fontWeight:'700'}}>DESTINATION JOURNAL / 02</Text>
               <Text style={{fontSize:mobile?28:31,color:'white',fontFamily:'serif'}}>The Phuket edit</Text>
-              <Text style={{fontSize:12,color:'white',marginTop:5}}>Streets, sun and something unexpected ↗</Text>
+              <Text style={{fontSize:14,color:'white',marginTop:5}}>Streets, sun and something unexpected ↗</Text>
             </View>
           </Photo>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Explore Koh Samui beach" onPress={()=>{C('Beaches');D('Koh Samui');Q('')}} style={{borderRadius:6,overflow:'hidden'}}>
           <Photo source={images['Koh Samui']} height={mobile?225:219}>
             <View style={{flex:1,justifyContent:'flex-end',padding:20,backgroundColor:c.scrim}}>
-              <Text style={{color:c.lime,fontSize:10,letterSpacing:2,fontWeight:'700'}}>SLOW TRAVEL / 01</Text>
+              <Text style={{color:c.lime,fontSize:12,letterSpacing:2,fontWeight:'700'}}>SLOW TRAVEL / 01</Text>
               <Text style={{fontSize:mobile?28:31,color:'white',fontFamily:'serif'}}>A different kind of escape</Text>
-              <Text style={{fontSize:12,color:'white',marginTop:5}}>Find beautiful beaches ↗</Text>
+              <Text style={{fontSize:14,color:'white',marginTop:5}}>Find beautiful beaches ↗</Text>
             </View>
           </Photo>
         </Pressable>
@@ -83,7 +83,7 @@ export default function Discover(){
       {moods.map(m=><Pressable key={m.title} accessibilityRole="button" accessibilityLabel={'Explore '+m.category} onPress={()=>chooseMood(m.category)} style={{width:mobile?205:245,padding:17,borderBottomColor:cat===m.category?c.coral:c.line,borderBottomWidth:1,backgroundColor:'transparent',gap:9}}>
         <Ionicons name={m.icon} size={23} color={c.green}/>
         <Text style={{color:c.dark,fontSize:15,fontWeight:'700'}}>{m.title}</Text>
-        <Text style={{fontSize:12,color:c.muted}}>{m.subtitle}</Text>
+        <Text style={{fontSize:14,color:c.muted}}>{m.subtitle}</Text>
       </Pressable>)}
     </ScrollView>
   </View>
@@ -106,6 +106,6 @@ export default function Discover(){
      <Text style={styles.body}>{story.description}</Text>
     </Pressable>)}
   </View>
-  <Text style={[styles.body,{fontSize:11}]}>Editorial images are illustrative, not venue-verified. Suitcase photo: Marissa Grootes / Unsplash. Globe: NASA Blue Marble.</Text>
+  <Text style={[styles.body,{fontSize:13}]}>Editorial images are illustrative, not venue-verified. Suitcase photo: Marissa Grootes / Unsplash. Globe: NASA Blue Marble.</Text>
  </Screen>;
 }

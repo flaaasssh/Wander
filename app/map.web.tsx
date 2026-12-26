@@ -96,7 +96,7 @@ export default function Map(){
   </View>
   <RealMap destination={destination} places={data} selected={selected} mode={mode} onSelect={onSelect} count={count} tint={tint}/>
   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:8,alignItems:'center'}}>
-   <View style={{flexDirection:'row',gap:8,alignItems:'center',flexWrap:'wrap',maxWidth:'100%'}}><Tag label={mode==='Glow'?'GLOW = RECOMMENDATIONS':'PINS = INDIVIDUAL PLACES'}/><Text style={[styles.body,{fontSize:11}]}>Demo data · Map © OpenStreetMap contributors</Text></View>
+   <View style={{flexDirection:'row',gap:8,alignItems:'center',flexWrap:'wrap',maxWidth:'100%'}}><Tag label={mode==='Glow'?'GLOW = RECOMMENDATIONS':'PINS = INDIVIDUAL PLACES'}/><Text style={[styles.body,{fontSize:13}]}>Demo data · Map © OpenStreetMap contributors</Text></View>
    <Button label="Import a place +" active={false} onPress={()=>router.push('/inbox')}/>
   </View>
   {picked?<View style={[styles.card,{flexDirection:'row',flexWrap:'wrap',alignItems:'stretch',gap:0}]}>
@@ -105,7 +105,7 @@ export default function Map(){
      <Tag label={picked.category.toUpperCase()}/>
      <Text style={styles.heading}>{picked.name}</Text>
      <Text style={styles.body}>{picked.description}</Text>
-     <Text style={{fontSize:12,fontWeight:'900',color:c.green}}>{count(picked.id)} independent recommenders</Text>
+     <Text style={{fontSize:14,fontWeight:'900',color:c.green}}>{count(picked.id)} independent recommenders</Text>
      <View style={{flexDirection:'row',flexWrap:'wrap',gap:9}}>
       <Button label="Explore this place ↗" onPress={()=>visit(picked.id)}/>
       <Button label={s.saved.includes(picked.id)?'Saved ✓':'Save place +'} active={false} onPress={()=>s.toggle('saved',picked.id)}/>
@@ -122,7 +122,7 @@ export default function Map(){
     <Photo source={images[p.id]||images.thailand} height={157}>
      <View style={{padding:11}}><Tag label={p.category.toUpperCase()} dark/></View>
     </Photo>
-    <View style={{paddingBottom:12,gap:6}}><Text style={{fontSize:17,fontWeight:'900',color:c.dark}}>{p.name}</Text><Text style={{fontSize:12,color:c.muted}}>{count(p.id)} independent recommendations</Text><Text style={{fontSize:12,fontWeight:'800',color:c.green}}>Reveal on map  ↗</Text></View>
+    <View style={{paddingBottom:12,gap:6}}><Text style={{fontSize:17,fontWeight:'900',color:c.dark}}>{p.name}</Text><Text style={{fontSize:14,color:c.muted}}>{count(p.id)} independent recommendations</Text><Text style={{fontSize:14,fontWeight:'800',color:c.green}}>Reveal on map  ↗</Text></View>
    </Pressable>)}
   </ScrollView>
   {data.length===0?<View style={styles.section}><Text style={styles.heading}>Your map is waiting to be made.</Text><Text style={styles.body}>No places match these filters yet. Explore all contributors or save your first location.</Text><Button label="Show all recommendations" onPress={()=>{C('All');F('Everyone')}}/></View>:null}

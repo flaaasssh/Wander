@@ -149,7 +149,7 @@ export default function WorldPortal(){
    .gx-topnav{display:flex;gap:clamp(8px,2vw,30px)}
    .gx button{cursor:pointer}
    .gx button:focus-visible,.gx a:focus-visible{outline:2px solid #f4d1b5;outline-offset:4px}
-   .gx-topnav button,.gx-control button{padding:9px 0;border:0;background:none;color:#e0e9eb;font-size:12px}
+   .gx-topnav button,.gx-control button{padding:9px 0;border:0;background:none;color:#e0e9eb;font-size:14px}
    .gx-stage{position:relative;flex:1;min-height:0;max-height:min(71svh,114vw);width:100%;margin:auto 0}
    .gx-stage::before{content:'';position:absolute;left:50%;top:85%;width:min(40%,280px);height:11%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#050505b3 0%,#0b0a0959 42%,transparent 73%);filter:blur(5px);pointer-events:none;transition:opacity .35s ease}
    .gx-stage-expanded::before{opacity:0}
@@ -165,10 +165,10 @@ export default function WorldPortal(){
    .gx-photo img{width:100%;height:100%;object-fit:cover;display:block}
    .gx-story strong{color:#fff;font-size:clamp(12px,1.5vw,16px);line-height:1.2}
    .gx-caption{padding:6px 8px;display:grid;gap:3px;border-radius:8px;background:#081019ed}
-   .gx-story a{font-size:11px;color:#ecd2bd;text-underline-offset:2px}
+   .gx-story a{font-size:13px;color:#ecd2bd;text-underline-offset:2px}
    .gx-intro{text-align:center;padding:0 12px 14px}
    .gx-intro h1{font:400 clamp(28px,5vw,67px)/1.02 Georgia,serif;letter-spacing:-.045em;margin:0 0 5px}
-   .gx-intro p{color:#bacbd4;font-size:11px;margin:4px 0}
+   .gx-intro p{color:#bacbd4;font-size:13px;margin:4px 0}
    .gx-control{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px}
    .gx-control button{min-height:40px}
    .gx-control button:first-child,.gx button:hover{color:#f4c7a8}
@@ -176,7 +176,7 @@ export default function WorldPortal(){
    @media(max-width:600px){
     .gx-story{--gx-inset:2%;top:8%;width:38%}
     .gx-brand{font-size:15px}
-    .gx-topnav button{font-size:11px}
+    .gx-topnav button{font-size:13px}
    }
    @media(prefers-reduced-motion:reduce){.gx-stage::before{transition:none}.gx-story{animation:none}.gx-spin{display:none}}
   `}</style>

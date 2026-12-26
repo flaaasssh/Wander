@@ -1,0 +1,46 @@
+const {test,expect,devices}=require('@playwright/test');
+const ts=require('typescript'),fs=require('fs');
+const compiled=ts.transpileModule(fs.readFileSync('src/workspace.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+const mod={exports:{}};new Function('exports','module',compiled)(mod.exports,mod);
+const {mergeWorkspace,equal,validWorkspace}=mod.exports;
+const blank=()=>({trips:[],collections:[],inbox:[],dreams:[],memories:[],following:[],history:[]});
+const col={id:'a',name:'Beaches',createdAt:'2026-12-26',placeIds:[]};
+test('workspace merges disjoint edits, preserves deletions, rejects conflicting edits',()=>{
+ const base={...blank(),collections:[col]};
+ const local={...base,dreams:['Thailand'],collections:[{...col,placeIds:['silver']}]};
+ const remote={...base,following:['creator']};
+ expect(mergeWorkspace(base,local,remote)).toEqual({...local,following:['creator']});
+ expect(mergeWorkspace(base,{...base,collections:[]},remote).collections).toEqual([]);
+ expect(()=>mergeWorkspace(base,local,{...base,collections:[{...col,name:'New name'}]})).toThrow(/Conflicting collection/);
+ expect(equal({a:1,b:2},{b:2,a:1})).toBe(true);
+ expect(validWorkspace(local)).toBe(true);
+ expect(validWorkspace({...local,trips:[{id:'bad'}]})).toBe(false);
+});
+test.use({...devices['iPhone SE'],defaultBrowserType:'chromium',viewport:{width:320,height:568}});
+test.describe('mobile collections',()=>{
+ test('save, organise, reload and remove a place without removing its bookmark',async({page})=>{
+  await page.goto('/discover');
+  await page.getByRole('button',{name:'Open Silver Beach',exact:true}).click();
+  await page.getByRole('button',{name:'Save this place',exact:true}).click();
+  await page.getByRole('button',{name:'Add to collection',exact:true}).click();
+  await page.getByPlaceholder('New collection name').fill('Island favourites');
+  await page.getByRole('button',{name:'Create collection',exact:true}).click();
+  await page.getByRole('button',{name:'Open collection Island favourites'}).click();
+  await page.getByRole('button',{name:'Add Silver Beach to collection'}).click();
+  await expect(page.getByRole('button',{name:'Remove Silver Beach from collection'})).toBeVisible();
+  await page.reload();
+  await page.getByRole('button',{name:'Open collection Island favourites'}).click();
+  await expect(page.getByRole('button',{name:'Open Silver Beach'})).toBeVisible();
+  await page.getByRole('button',{name:'Remove Silver Beach from collection'}).click();
+  await expect(page.getByText('No places in this collection yet.')).toBeVisible();
+  await page.getByRole('button',{name:'Saved',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Open Silver Beach'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const profile=page.getByRole('button',{name:'My Profile',exact:true});
+  await expect(profile).toBeVisible();
+  const settings=page.getByRole('button',{name:'Settings',exact:true});
+  await expect(settings).toBeVisible();
+  expect(await settings.evaluate(el=>el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
+  expect(await profile.evaluate(el=>el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
+ });
+});

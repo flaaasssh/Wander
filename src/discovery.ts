@@ -7,10 +7,10 @@ export type InboxItem = {
  platform:SourcePlatform; title:string; createdAt:string;
  status:InboxStatus; placeId:string|null; collectionIds:string[];
 };
-export type WanderCollection = {id:string;name:string;createdAt:string};
+export type WanderCollection = {id:string;name:string;createdAt:string;placeIds:string[]};
 export const defaultCollections:WanderCollection[]=[
- {id:'wishlist',name:'Want to visit',createdAt:'2026-11-28'},
- {id:'thailand',name:'Thailand trip',createdAt:'2026-11-28'},
+ {id:'wishlist',name:'Want to visit',createdAt:'2026-11-28',placeIds:[]},
+ {id:'thailand',name:'Thailand trip',createdAt:'2026-11-28',placeIds:[]},
 ];
 export function extractUrl(value:string):string {
  const candidate=value.match(/https?:\/\/[^\s<>"']+/i)?.[0] || '';
