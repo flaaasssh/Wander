@@ -24,7 +24,7 @@ test('destination and search buttons lead to relevant content',async({page})=>{
  await expect(page.getByText('Phuket', {exact:true}).first()).toBeVisible();
  await expect(page.getByText('Phuket Old Town').first()).toBeVisible();
  await page.getByRole('button',{name:'Discover',exact:true}).first().click();
- await page.getByPlaceholder('Search an island, beach, restaurant or stay…').fill('notarealplace');
+ await page.getByPlaceholder('Search places or islands…').fill('notarealplace');
  await expect(page.getByText('No matches this time.')).toBeVisible();
  await page.getByRole('button',{name:'Clear filters'}).click();
  await expect(page.getByText('Places worth finding')).toBeVisible();

@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Text,View,ScrollView,Pressable} from 'react-native';
+import {Text,View,ScrollView,Pressable,useWindowDimensions} from 'react-native';
 import {Redirect,router,useLocalSearchParams} from 'expo-router';
 import {Screen,styles,Button,PlaceCard,BrandHeader,Tag,SectionTitle,c,Input,FilterRail,TextAction} from '../src/ui';
 import {useWander} from '../src/store';
@@ -7,7 +7,7 @@ import {people} from '../src/data';
 import {Ionicons} from '@expo/vector-icons';
 import {useCloud} from '../src/cloud';
 export default function Mine(){
- const s=useWander();const {session}=useCloud();const {tab:legacyTab,place:placeParam}=useLocalSearchParams<{tab?:string;place?:string}>();const [tab,T]=useState('Saved');const [name,N]=useState('');
+ const s=useWander();const {width}=useWindowDimensions();const {session}=useCloud();const {tab:legacyTab,place:placeParam}=useLocalSearchParams<{tab?:string;place?:string}>();const [tab,T]=useState('Saved');const [name,N]=useState('');
  const [collection,C]=useState('');const [rename,R]=useState('');const [message,M]=useState('');const [destination,D]=useState('All');
  const items=tab==='History'?s.history:s.saved;
  const saved=s.places.filter(p=>s.saved.includes(p.id));
@@ -22,8 +22,8 @@ export default function Mine(){
   <View style={{flex:1,gap:4}}><Text style={styles.title}>My Wander.</Text><Text style={styles.body}>{session?'Your private travel space':'Guest profile'}</Text><TextAction label={session?'Account':'Sign in'} onPress={()=>T('Settings')} icon="chevron-forward"/></View>
  </View>
  <View style={{flexDirection:'row',justifyContent:'space-between',gap:12,paddingBottom:18,borderBottomWidth:1,borderBottomColor:c.line}}>{[{label:'Saved places',n:s.saved.length,t:'Saved'},{label:'Collections',n:s.collections.length,t:'Collections'},{label:'Following',n:s.following.length,t:'Following'}].map(x=><Pressable key={x.t} accessibilityRole="button" accessibilityLabel={x.label} accessibilityState={{selected:tab===x.t}} onPress={()=>T(x.t)} style={{flex:1,minWidth:0,gap:3,minHeight:48}}><Text style={{fontFamily:'serif',fontSize:33,color:c.dark}}>{x.n}</Text><Text style={{fontSize:14,color:c.muted}}>{x.label}</Text></Pressable>)}</View>
- <FilterRail items={['Saved','Collections','History','Following','Settings']} value={tab} onChange={T} label="Profile sections"/>
- <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10}}><View style={{flex:1}}><Text style={{fontSize:16,fontWeight:'600',color:c.dark}}>Discovery Inbox</Text><Text style={styles.body}>{pending?pending+' links to review':'All your social finds'}</Text></View><TextAction label="Open Discovery Inbox" icon="bookmark-outline" onPress={()=>router.push('/inbox')}/></View>
+ <FilterRail items={['Saved','Collections','History','Following','Settings']} value={tab} onChange={T} label="Profile sections" wrap={width<450}/>
+ <View style={{flexDirection:width<390?'column':'row',alignItems:width<390?'flex-start':'center',justifyContent:'space-between',gap:4}}><View style={{flex:width<390?undefined:1}}><Text style={{fontSize:16,fontWeight:'600',color:c.dark}}>Discovery Inbox</Text><Text style={styles.body}>{pending?pending+' links to review':'All your social finds'}</Text></View><TextAction label="Open Discovery Inbox" icon="bookmark-outline" onPress={()=>router.push('/inbox')}/></View>
  {tab==='Saved'||tab==='History'?<><SectionTitle label={tab==='Saved'?'Your saved discoveries':'Recently explored'} sub={tab==='History'?'Viewing history, not verified visits.':'Your personal travel shortlist.'}/>{tab==='Saved'?<FilterRail items={destinations} value={destination} onChange={D} label="Saved destinations"/>:null}{items.map(id=>{const p=s.places.find(x=>x.id===id);return p&&(tab==='History'||destination==='All'||p.destination===destination)?<PlaceCard key={id} p={p} compact/>:null})}{!items.length?<Text style={styles.body}>Nothing here yet. Discover somewhere new.</Text>:null}{tab==='History'?<Button label="Clear viewing history" active={false} onPress={s.clear}/>:<Button label="Explore map" active={false} onPress={()=>router.push('/map')}/>}</>:null}
  {tab==='Collections'?<><SectionTitle label="Your collections" sub="Keep any saved place in a trip or themed list."/><Input value={name} onChangeText={N} placeholder="New collection name"/><Button label="Create collection" disabled={!name.trim()} onPress={()=>{s.addCollection(name);N('')}}/>
  {s.collections.map(x=><Pressable key={x.id} accessibilityRole="button" accessibilityLabel={'Open collection '+x.name} accessibilityState={{selected:collection===x.id}} onPress={()=>{C(x.id);R(x.name)}} style={{borderBottomWidth:1,borderColor:c.line,paddingVertical:12,minHeight:48,flexDirection:'row',gap:12,alignItems:'center'}}><Ionicons name="bookmark-outline" color={c.green} size={23}/><View style={{flex:1,minWidth:0}}><Text style={{color:c.dark,fontSize:18,fontWeight:'600'}}>{x.name}</Text><Text style={styles.body}>{x.placeIds.length} {x.placeIds.length===1?'place':'places'}</Text></View><Ionicons name="chevron-forward" color={c.muted} size={18}/></Pressable>)}

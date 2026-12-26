@@ -30,7 +30,7 @@ test('four primary tabs and top-right profile keep everything accessible',async(
 });
 test('search is available without scrolling through editorial content',async({page})=>{
  await page.goto('/discover');
- const search=page.getByPlaceholder('Search an island, beach, restaurant or stay…');
+ const search=page.getByPlaceholder('Search places or islands…');
  await expect(search).toBeInViewport();
  await search.fill('Silver Beach');
  await expect(page.getByRole('button',{name:'Open Silver Beach',exact:true})).toBeVisible();

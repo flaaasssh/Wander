@@ -38,6 +38,9 @@ test.describe('mobile collections',()=>{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const profile=page.getByRole('button',{name:'My Profile',exact:true});
   await expect(profile).toBeVisible();
+  const settings=page.getByRole('button',{name:'Settings',exact:true});
+  await expect(settings).toBeVisible();
+  expect(await settings.evaluate(el=>el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
   expect(await profile.evaluate(el=>el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
  });
 });

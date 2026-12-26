@@ -30,9 +30,9 @@ export default function Discover(){
   <BrandHeader/>
   <View style={{gap:10}}>
     <Text style={[styles.title,{fontSize:mobile?38:56,lineHeight:mobile?43:62}]}>Find your next place.</Text>
-    <Input search value={q} onChangeText={Q} placeholder="Search an island, beach, restaurant or stay…"/>
+    <Input search value={q} onChangeText={Q} placeholder="Search places or islands…"/>
     <FilterRail items={['All',...new Set(s.places.map(p=>p.destination))]} value={dest} onChange={D} label="Destinations"/>
-    <FilterRail items={categories} value={cat} onChange={C} label="Categories"/>
+    <FilterRail items={categories} value={cat} onChange={C} label="Categories" wrap={width<450}/>
     <View style={{flexDirection:'row',flexWrap:'wrap',columnGap:20,rowGap:0}}>
      <TextAction label="Save a social find" icon="bookmark-outline" onPress={()=>router.push('/inbox')}/>
      <TextAction label="Find travel creators" icon="people-outline" onPress={()=>router.push('/creators')}/>
