@@ -6,7 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import {useWander} from '../src/store';
 import {images} from '../src/media';
 import {Place,categories,people} from '../src/data';
-import {Screen,styles,c,BrandHeader,Tag,SectionTitle,Button,PlaceCard,Photo} from '../src/ui';
+import {Screen,styles,c,BrandHeader,Tag,SectionTitle,Button,PlaceCard,Photo,FilterRail,TextAction} from '../src/ui';
 
 const center:Record<string,{coords:[number,number];zoom:number}>={'Koh Samui':{coords:[9.515,100.048],zoom:11},Phuket:{coords:[7.928,98.366],zoom:11}};
 function RealMap({destination,places,selected,mode,onSelect,count,tint}:{destination:string;places:Place[];selected:string|null;mode:'Glow'|'Pins';onSelect:(id:string)=>void;count:(id:string)=>number;tint:string}){
@@ -86,30 +86,13 @@ export default function Map(){
  const visit=(id:string)=>{s.visit(id);router.push({pathname:'/place/[id]',params:{id}})};
  return <Screen>
   <BrandHeader eyebrow="THE WORLD, RECOMMENDED"/>
-  <View style={{borderRadius:27,overflow:'hidden',backgroundColor:c.deep}}>
-   <Photo source={images[destination]||images.thailand} height={285}>
-    <View style={{flex:1,justifyContent:'flex-end',backgroundColor:c.scrim,padding:20,gap:9}}>
-     <Tag label="INTERACTIVE DESTINATION ATLAS" dark/>
-     <Text style={{fontFamily:'serif',color:c.white,fontSize:38,lineHeight:42,letterSpacing:-1.15,maxWidth:700}}>The world, recommended.</Text>
-     <Text style={{color:'#ECF2E8',fontSize:15,lineHeight:24,maxWidth:610}}>Go beyond traditional reviews. Explore beautiful places through independent contributors, save your favourites and build a map of places worth visiting.</Text>
-     <View style={{flexDirection:'row',flexWrap:'wrap',gap:10,alignItems:'center',paddingTop:5}}>
-      <View style={{backgroundColor:'#FFFFFF20',padding:12,borderRadius:11}}><Text style={{color:'white',fontWeight:'900'}}>{data.length} places</Text></View>
-      <View style={{backgroundColor:'#FFFFFF20',padding:12,borderRadius:11}}><Text style={{color:'white',fontWeight:'900'}}>{recommenders} recommendations</Text></View>
-     </View>
-    </View>
-   </Photo>
-  </View>
-  <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:14,alignItems:'center'}}>
-   <View style={{gap:5}}><Text style={styles.eyebrow}>EXPLORE THE ISLANDS</Text><Text style={styles.heading}>Choose your destination</Text></View>
-   <View style={{flexDirection:'row',flexWrap:'wrap',gap:9}}>{['Koh Samui','Phuket'].map(d=><Button key={d} label={d} active={destination===d} onPress={()=>{D(d);S(null);C('All')}}/>)}</View>
-  </View>
-  <View style={{padding:18,backgroundColor:c.surface,borderRadius:23,gap:14,borderWidth:1,borderColor:c.line}}>
-   <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:10}}>
-    <Text style={styles.heading}>Your map, your perspective</Text>
-    <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{(['Glow','Pins'] as const).map(m=><Button key={m} label={m==='Glow'?'✦ Glow view':'◎ Photo pins'} active={m===mode} onPress={()=>M(m)}/>)}</View>
-   </View>
-   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{['Everyone','Following','My Wander','Creators','Locals','Travellers'].map(a=><Button key={a} label={a} active={a===source} onPress={()=>{F(a);S(null)}}/>)}</ScrollView>
-   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{categories.map(x=><Button key={x} label={x} active={cat===x} onPress={()=>{C(x);S(null)}}/>)}</ScrollView>
+  <View style={{gap:9}}>
+   <Text style={styles.title}>The world, recommended.</Text>
+   <Text style={styles.body}>{data.length} places · {recommenders} recommendations in {destination}</Text>
+   <FilterRail items={['Koh Samui','Phuket']} value={destination} onChange={d=>{D(d);S(null);C('All')}} label="Map destination"/>
+   <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8}}>{(['Glow','Pins'] as const).map(m=><Button key={m} label={m==='Glow'?'✦ Glow view':'◎ Photo pins'} active={m===mode} onPress={()=>M(m)}/>)}</View>
+   <FilterRail items={['Everyone','Following','My Wander','Creators','Locals','Travellers']} value={source} onChange={a=>{F(a);S(null)}} label="Recommendation source"/>
+   <FilterRail items={categories} value={cat} onChange={x=>{C(x);S(null)}} label="Map categories"/>
   </View>
   <RealMap destination={destination} places={data} selected={selected} mode={mode} onSelect={onSelect} count={count} tint={tint}/>
   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:8,alignItems:'center'}}>
@@ -129,21 +112,21 @@ export default function Map(){
       <Button label="Close" active={false} onPress={()=>S(null)}/>
      </View>
     </View>
-   </View>:<View style={{padding:18,borderRadius:18,backgroundColor:c.sage,gap:5}}>
-    <Text style={{fontWeight:'900',color:c.dark,fontSize:16}}>Tap a pin to reveal a place.</Text>
+   </View>:<View style={{gap:5}}>
+    <Text style={{fontWeight:'600',color:c.dark,fontSize:16}}>Tap a pin to reveal a place.</Text>
     <Text style={styles.body}>Switch between glowing recommendation clusters and individual photo pins. Explore a place, save it, or follow the people behind it.</Text>
    </View>}
   <SectionTitle label={'A closer look at '+destination} sub="Tap any destination card to reveal it on the map, then dive into its stories."/>
   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:15,paddingVertical:4}}>
-   {data.map(p=><Pressable key={p.id} accessibilityRole="button" accessibilityLabel={'Select '+p.name+' on map'} onPress={()=>S(p.id)} style={{width:245,borderWidth:selected===p.id?2:1,borderColor:selected===p.id?c.green:c.line,borderRadius:20,overflow:'hidden',backgroundColor:c.surface}}>
+   {data.map(p=><Pressable key={p.id} accessibilityRole="button" accessibilityLabel={'Select '+p.name+' on map'} onPress={()=>S(p.id)} style={{width:245,borderBottomWidth:2,borderBottomColor:selected===p.id?c.green:c.line,overflow:'hidden',gap:9}}>
     <Photo source={images[p.id]||images.thailand} height={157}>
      <View style={{padding:11}}><Tag label={p.category.toUpperCase()} dark/></View>
     </Photo>
-    <View style={{padding:15,gap:6}}><Text style={{fontSize:17,fontWeight:'900',color:c.dark}}>{p.name}</Text><Text style={{fontSize:12,color:c.muted}}>{count(p.id)} independent recommendations</Text><Text style={{fontSize:12,fontWeight:'800',color:c.green}}>Reveal on map  ↗</Text></View>
+    <View style={{paddingBottom:12,gap:6}}><Text style={{fontSize:17,fontWeight:'900',color:c.dark}}>{p.name}</Text><Text style={{fontSize:12,color:c.muted}}>{count(p.id)} independent recommendations</Text><Text style={{fontSize:12,fontWeight:'800',color:c.green}}>Reveal on map  ↗</Text></View>
    </Pressable>)}
   </ScrollView>
-  {data.length===0?<View style={{padding:20,backgroundColor:c.sage,borderRadius:16,gap:8}}><Text style={styles.heading}>Your map is waiting to be made.</Text><Text style={styles.body}>No places match these filters yet. Explore all contributors or save your first location.</Text><Button label="Show all recommendations" onPress={()=>{C('All');F('Everyone')}}/></View>:null}
-  <View style={{backgroundColor:c.deep,padding:24,borderRadius:23,gap:12}}>
+  {data.length===0?<View style={styles.section}><Text style={styles.heading}>Your map is waiting to be made.</Text><Text style={styles.body}>No places match these filters yet. Explore all contributors or save your first location.</Text><Button label="Show all recommendations" onPress={()=>{C('All');F('Everyone')}}/></View>:null}
+  <View style={styles.section}>
    <Text style={{color:'white',fontSize:27,fontWeight:'900'}}>The best places are worth sharing.</Text>
    <Text style={{color:c.muted,lineHeight:23}}>Save something that inspires you, build a collection and rediscover it when you're ready to go.</Text>
    <Button label="Open my Discovery Inbox ↗" onPress={()=>router.push('/inbox')}/>

@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import {Text,View,ScrollView,Pressable,Linking} from 'react-native';
 import {router} from 'expo-router';
 import {useWander} from '../src/store';
-import {Screen,BrandHeader,styles,Input,Button,Tag,SectionTitle,c} from '../src/ui';
+import {Screen,BrandHeader,styles,Input,Button,Tag,SectionTitle,c,FilterRail,TextAction} from '../src/ui';
 import {creatorFromProfileLink, InboxItem} from '../src/discovery';
 
 function InboxCard({item}:{item:InboxItem}){
@@ -15,7 +15,7 @@ function InboxCard({item}:{item:InboxItem}){
  const creator=creatorFromProfileLink(item.sourceUrl);
  if(creator){
    const following=s.following.includes(creator.id);
-   return <View style={[styles.card,{padding:18,gap:12}]}>
+   return <View style={styles.section}>
     <Tag label="WANDER PROFILE"/>
     <Text style={styles.heading}>{creator.name}</Text>
     <Text style={styles.body}>{creator.bio}</Text>
@@ -26,7 +26,7 @@ function InboxCard({item}:{item:InboxItem}){
     </View>
    </View>;
  }
- return <View style={[styles.card,{padding:18,gap:12}]}>
+ return <View style={styles.section}>
    <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8}}>
      <Tag label={item.platform.toUpperCase()}/>
      <Text style={styles.body}>{new Date(item.createdAt).toLocaleDateString()}</Text>
@@ -40,7 +40,7 @@ function InboxCard({item}:{item:InboxItem}){
      {item.sourceUrl?<Button label="Original post ↗" active={false} onPress={()=>Linking.openURL(item.sourceUrl).catch(()=>{})}/>:null}
      <Button label={expand?'Close':'Review & save'} onPress={()=>X(!expand)}/>
    </View>
-   {expand?<View style={{gap:12,backgroundColor:c.cream,padding:12,borderRadius:15}}>
+   {expand?<View style={{gap:12,paddingTop:12,borderTopWidth:1,borderTopColor:c.line}}>
       <Text style={styles.heading}>Choose the exact place</Text>
       <Text style={styles.body}>WANDER never assumes that an Instagram post identifies a hotel. Confirm a canonical place or keep the link in your inbox.</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:7}}>{s.places.map(p=><Button key={p.id} label={p.name} active={placeId===p.id} onPress={()=>P(p.id)}/>)}</ScrollView>
@@ -60,23 +60,22 @@ export default function Inbox(){
  const unmatched=s.inbox.filter(i=>i.status!=='saved'&&!creatorFromProfileLink(i.sourceUrl)).length;
  return <Screen>
   <BrandHeader eyebrow="SAVE ANYWHERE · DISCOVER TOGETHER"/>
-  <Text style={styles.eyebrow}>YOUR TRAVEL DISCOVERIES</Text>
   <Text style={styles.title}>Discovery Inbox.</Text>
   <Text style={styles.body}>Share a Reel, Story link or TikTok into WANDER, or paste a link on the website. Review the place and save it to a collection, or paste a Wander profile link to follow its creator.</Text>
-  <View style={styles.row}><View style={[styles.card,{flex:1,padding:16}]}><Text style={styles.heading}>{s.inbox.length}</Text><Text style={styles.body}>Imported</Text></View><View style={[styles.card,{flex:1,padding:16}]}><Text style={styles.heading}>{unmatched}</Text><Text style={styles.body}>Need review</Text></View><View style={[styles.card,{flex:1,padding:16}]}><Text style={styles.heading}>{s.collections.length}</Text><Text style={styles.body}>Collections</Text></View></View>
-  <View style={[styles.card,{padding:17,gap:11}]}>
+  <View style={{flexDirection:'row',justifyContent:'space-between',gap:12,paddingBottom:10}}>{[{n:s.inbox.length,label:'Imported'},{n:unmatched,label:'Need review'},{n:s.collections.length,label:'Collections'}].map(x=><View key={x.label} style={{flex:1,gap:4}}><Text style={{fontFamily:'serif',fontSize:32,color:c.dark}}>{x.n}</Text><Text style={styles.body}>{x.label}</Text></View>)}</View>
+  <View style={styles.section}>
     <Text style={styles.heading}>Quick-save a discovery</Text>
     <Input value={input} onChangeText={I} placeholder="Paste an Instagram / TikTok / YouTube link"/>
     <Button label="Import to my inbox →" disabled={!input.trim()} onPress={add}/>
     {notice?<Text style={styles.body} accessibilityLiveRegion="polite">{notice}</Text>:null}
     <Text style={styles.body}>On iOS or Android, use Share → WANDER once you've installed the native EAS build. On web, paste a link here.</Text>
   </View>
-  <View style={styles.row}><Button label="Inbox" active={tab==='Inbox'} onPress={()=>T('Inbox')}/><Button label="Collections" active={tab==='Collections'} onPress={()=>T('Collections')}/><Button label="My saved places ↗" active={false} onPress={()=>router.push('/mine')}/></View>
+  <FilterRail items={['Inbox','Collections']} value={tab} onChange={x=>T(x as 'Inbox'|'Collections')}/><TextAction label="My saved places ↗" onPress={()=>router.push('/mine')}/>
   {tab==='Inbox'?<><SectionTitle label="Recent discoveries" sub="Review shared places and follow creators from their Wander profile links."/>
-    {s.inbox.length?s.inbox.map(item=><InboxCard key={item.id} item={item}/>):<View style={[styles.card,{padding:22,gap:10}]}><Text style={styles.heading}>Your next discovery starts anywhere.</Text><Text style={styles.body}>Save an Instagram Reel, a restaurant link, a beach guide or simply a note. The original source stays attached.</Text></View>}
+    {s.inbox.length?s.inbox.map(item=><InboxCard key={item.id} item={item}/>):<View style={styles.section}><Text style={styles.heading}>Your next discovery starts anywhere.</Text><Text style={styles.body}>Save an Instagram Reel, a restaurant link, a beach guide or simply a note. The original source stays attached.</Text></View>}
   </>:<><SectionTitle label="Your collections" sub="Choose a trip or theme to organise your saved map favourites."/>
-     {s.collections.map(col=>{const saved=s.inbox.filter(i=>i.status==='saved'&&i.collectionIds.includes(col.id));return <View key={col.id} style={[styles.card,{padding:18,gap:10}]}><Text style={styles.heading}>{col.name}</Text><Text style={styles.body}>{saved.length} imported discoveries</Text>{saved.map(item=><Pressable key={item.id} onPress={()=>{if(item.placeId)router.push({pathname:'/place/[id]',params:{id:item.placeId}})}}><Text style={{fontWeight:'700',color:c.green}}>{s.places.find(p=>p.id===item.placeId)?.name||item.title} ↗</Text></Pressable>)}</View>})}
-     <View style={[styles.card,{padding:17,gap:10}]}><Text style={styles.heading}>Create a collection</Text><Input value={collectionName} onChangeText={CN} placeholder="e.g. Koh Samui 2027"/><Button label="Create collection" disabled={!collectionName.trim()} onPress={()=>{s.addCollection(collectionName);CN('')}}/></View>
+     {s.collections.map(col=>{const saved=s.inbox.filter(i=>i.status==='saved'&&i.collectionIds.includes(col.id));return <View key={col.id} style={styles.section}><Text style={styles.heading}>{col.name}</Text><Text style={styles.body}>{saved.length} imported discoveries</Text>{saved.map(item=><Pressable key={item.id} onPress={()=>{if(item.placeId)router.push({pathname:'/place/[id]',params:{id:item.placeId}})}}><Text style={{fontWeight:'700',color:c.green}}>{s.places.find(p=>p.id===item.placeId)?.name||item.title} ↗</Text></Pressable>)}</View>})}
+     <View style={styles.section}><Text style={styles.heading}>Create a collection</Text><Input value={collectionName} onChangeText={CN} placeholder="e.g. Koh Samui 2027"/><Button label="Create collection" disabled={!collectionName.trim()} onPress={()=>{s.addCollection(collectionName);CN('')}}/></View>
    </>}
  </Screen>;
 }
